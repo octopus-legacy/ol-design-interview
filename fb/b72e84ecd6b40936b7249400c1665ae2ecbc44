@@ -1,0 +1,26 @@
+docs/STAGE-1-WHITEBOARD.md
+  s_0ec9b2e556e734::t_2879133b6cf495 1-29,32-65,67-80,83-87
+  s_0ec9b2e556e734::t_d1743d84dd7ef1 30-31,66,81-82
+BRIEF.md
+  s_0ec9b2e556e734::t_640995bd4505c5 1-72
+docs/assets/death-tech-lockup-endorsed-on-dark.svg
+  s_0ec9b2e556e734::t_f56955b391e288 1
+docs/assets/death-tech-lockup-endorsed-on-light.svg
+  s_0ec9b2e556e734::t_0a9610e97d1027 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fbb72e84ecd6b40936b7249400c1665ae2ecbc44",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
