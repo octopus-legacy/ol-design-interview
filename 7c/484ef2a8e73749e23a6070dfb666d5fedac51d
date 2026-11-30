@@ -1,0 +1,39 @@
+frontend/src/main.tsx
+  s_0ec9b2e556e734::t_5d4a778a3310f4 1-22
+frontend/tsconfig.node.json
+  s_0ec9b2e556e734::t_f9cf236dff7503 1-9
+frontend/src/styles/tokens.candidate.css
+  s_0ec9b2e556e734::t_677b4bc00d111c 1-5
+frontend/vite.config.ts
+  s_0ec9b2e556e734::t_84579a52a429ea 1-22
+frontend/src/App.tsx
+  s_0ec9b2e556e734::t_ac26c4e34307c9 1-18
+frontend/src/styles/base.css
+  s_0ec9b2e556e734::t_4ccecc15021f71 1-50
+frontend/src/styles/tokens.css
+  s_0ec9b2e556e734::t_768a097743d828 1-100
+frontend/tsconfig.json
+  s_0ec9b2e556e734::t_c1ec6e732cb45d 1-21
+frontend/index.html
+  s_0ec9b2e556e734::t_e0fbb9428c683a 1-16
+frontend/package.json
+  s_0ec9b2e556e734::t_eec573a718bb87 1-24
+frontend/bun.lock
+  s_0ec9b2e556e734::t_e5eb38ee469948 1-267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c484ef2a8e73749e23a6070dfb666d5fedac51d",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
