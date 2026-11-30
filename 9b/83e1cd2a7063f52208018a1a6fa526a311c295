@@ -1,0 +1,21 @@
+.gitignore
+  s_0ec9b2e556e734::t_5ffe6641c16c15 1-11
+README.md
+  s_0ec9b2e556e734::t_f5e07aa4fe9293 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9b83e1cd2a7063f52208018a1a6fa526a311c295",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
