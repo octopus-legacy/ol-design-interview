@@ -88,6 +88,16 @@ def test_json_sent_without_the_json_content_type_says_so(client: TestClient) -> 
     assert "Content-Type: application/json" in response.json()["error"]["fields"][0]["message"]
 
 
+def test_json_sent_with_no_content_type_at_all_says_so(client: TestClient) -> None:
+    """The docs say JSON needs its header. Older versions of the framework read it without one."""
+    response = client.post("/api/applications", content='{"surname": "Arkwright"}')
+
+    assert "content-type" not in response.request.headers
+    assert_validation_error(response, ["body"])
+    assert "Content-Type: application/json" in response.json()["error"]["fields"][0]["message"]
+    assert client.get("/api/applications").json() == {"items": []}
+
+
 def test_a_type_with_json_in_its_name_that_is_not_read_as_json_says_so_too(
     client: TestClient,
 ) -> None:

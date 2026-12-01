@@ -40,10 +40,14 @@ Including this page. Nothing else is required reading.
 and bun installed first. See [requirements](#requirements).
 
 ```bash
-make setup      # backend dependencies with uv, frontend with bun
-make generate   # writes five example applications to data/app.db
-make dev        # API on :8000, app on :5173
+make setup
+make generate
+make dev
 ```
+
+`make setup` installs the backend's dependencies with uv and the frontend's with
+bun. `make generate` writes five example applications to `data/app.db`.
+`make dev` runs the API on port 8000 and the app on port 5173.
 
 Open <http://localhost:5173>. You should see the starter page, and it should say:
 
@@ -60,8 +64,9 @@ make dev API_PORT=8101 WEB_PORT=5181
 Then open <http://localhost:5181>. Wherever these pages say 8000 or 5173, use your
 own ports.
 
-If any of that fails, tell us before the day. That is our bug, not yours, and we
-would rather fix it than spend your interview on it.
+If any of that fails, tell us before the day by replying to the message that sent
+you this repo. That is our bug, not yours, and we would rather fix it than spend
+your interview on it.
 
 **2. Read [`BRIEF.md`](BRIEF.md) (about 5 minutes).** The problem, and the one
 question the whole exercise turns on.
@@ -74,7 +79,8 @@ That is the whole pre-read. Everything else in here is reference you can open
 when you need it.
 
 **Have your tools ready.** Your design tool and your coding agent, set up the way
-you like to work. Please do not design or build the flow in advance.
+you like to work. Setting up can include bringing `tokens.json` into your design
+tool. Please do not design or build the flow or its components in advance.
 
 ---
 
@@ -144,11 +150,16 @@ and shape.
   ```bash
   bun run tokens:json src/styles/tokens.candidate.css src/styles/tokens.candidate.json
   ```
+
+  A token that points at another with `var()`, or holds a time such as `150ms`,
+  is kept as text with no type. The command names any it kept that way, and a
+  design tool may skip them.
 - **The starter uses plain CSS variables.** There is no CSS framework and no
   component library, on purpose.
 - **The starter page is optional.** Delete it and work your own way if you
   prefer.
-- **Any library is allowed.** It counts neither for nor against you.
+- **Any library is allowed.** The components are still yours to make, on the
+  tokens.
 
 ---
 
@@ -190,6 +201,9 @@ should ever be added to it.**
 
 [uv](https://docs.astral.sh/uv/) and [bun](https://bun.sh). You also need `make`,
 which runs the commands.
+
+The commands are written for macOS and Linux. We have not tried them on Windows,
+so if that is your machine, tell us before the day, the same way.
 
 You do not need to install Python. If your machine has no Python 3.12 or later,
 uv fetches one for the backend.

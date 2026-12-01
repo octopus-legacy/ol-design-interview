@@ -49,6 +49,13 @@ ANOTHER_FILE_PART = (
 )
 # What FormData sends when it is given a string, or undefined, in place of a File.
 TEXT_NAMED_FILE = ('Content-Disposition: form-data; name="file"', b"undefined")
+# One more part named kind, for a form that has too many.
+ANOTHER_KIND_PART = ('Content-Disposition: form-data; name="kind"', b"another_kind")
+# What FormData sends when it is given a File in place of the text of a kind.
+FILE_NAMED_KIND = (
+    'Content-Disposition: form-data; name="kind"; filename="clear.png"\r\nContent-Type: image/png',
+    b"not a real document",
+)
 
 
 def documents(client: TestClient, application: dict) -> list[dict]:
@@ -633,6 +640,68 @@ def test_two_parts_named_file_that_are_both_text_have_no_file(client: TestClient
     assert "It has to be a file, not text" in response.json()["error"]["fields"][0]["message"]
 
 
+@pytest.mark.parametrize(
+    ("parts", "count"),
+    [
+        ((FILE_PART, KIND_PART, ANOTHER_KIND_PART), 2),
+        ((ANOTHER_KIND_PART, FILE_PART, KIND_PART, KIND_PART), 3),
+        # The same text twice is still two parts named kind.
+        ((KIND_PART, KIND_PART, FILE_PART), 2),
+        # A file in a part named kind is not a kind, but it is still a part named kind.
+        ((FILE_NAMED_KIND, KIND_PART, FILE_PART), 2),
+        ((FILE_PART, KIND_PART, FILE_NAMED_KIND), 2),
+    ],
+)
+def test_a_form_with_more_than_one_part_named_kind_is_not_valid(
+    client: TestClient, parts: tuple[tuple[str, bytes], ...], count: int
+) -> None:
+    """One kind per request. Keeping the last kind and dropping the rest would hide a mistake."""
+    application = start(client)
+
+    response = send(client, application, form(*parts))
+
+    assert_validation_error(response, ["kind"])
+    message = response.json()["error"]["fields"][0]["message"]
+    assert f"{count} parts named kind" in message
+    assert "Send one kind per request" in message
+    assert documents(client, application) == []
+
+
+def test_two_kinds_sent_by_the_test_client_are_not_valid(client: TestClient) -> None:
+    """The same, with the form written by an HTTP library and not by hand."""
+    application = start(client)
+
+    response = client.post(
+        f"{url(application)}/documents",
+        files={"file": ("clear.png", b"not a real document", "image/png")},
+        data={"kind": ["any_kind", "another_kind"]},
+    )
+
+    assert_validation_error(response, ["kind"])
+    assert documents(client, application) == []
+
+
+def test_two_parts_named_kind_that_are_both_files_have_no_kind(client: TestClient) -> None:
+    """With no kind as text at all, the message is the one about sending a kind."""
+    application = start(client)
+
+    response = send(client, application, form(FILE_NAMED_KIND, FILE_NAMED_KIND, FILE_PART))
+
+    assert_validation_error(response, ["kind"])
+    assert "Send a kind as text" in response.json()["error"]["fields"][0]["message"]
+
+
+def test_two_files_and_two_kinds_name_both_fields(client: TestClient) -> None:
+    application = start(client)
+
+    response = send(
+        client, application, form(FILE_PART, KIND_PART, ANOTHER_FILE_PART, ANOTHER_KIND_PART)
+    )
+
+    assert_validation_error(response, ["file", "kind"])
+    assert documents(client, application) == []
+
+
 def test_parts_with_other_names_are_ignored(client: TestClient) -> None:
     application = start(client)
     extra_text = ('Content-Disposition: form-data; name="note"', b"hello")
@@ -1084,6 +1153,11 @@ def test_two_files_are_refused_however_the_form_is_split_up(size: int) -> None:
     assert not_valid(form(FILE_PART, KIND_PART, ANOTHER_FILE_PART), size) == ["file"]
 
 
+@pytest.mark.parametrize("size", [1, 7, 1000])
+def test_two_kinds_are_refused_however_the_form_is_split_up(size: int) -> None:
+    assert not_valid(form(KIND_PART, FILE_PART, ANOTHER_KIND_PART), size) == ["kind"]
+
+
 def test_an_upload_that_is_cut_off_is_a_bad_request() -> None:
     """Nobody is left to read the answer. It is here so the terminal gets no traceback."""
     body = form(KIND_PART, FILE_PART)
@@ -1140,6 +1214,7 @@ def test_the_interactive_docs_describe_the_upload(client: TestClient) -> None:
     sent = upload_route["requestBody"]["content"]["multipart/form-data"]["schema"]
     assert set(sent["properties"]) == set(sent["required"]) == {"file", "kind"}
     assert "One file per request" in sent["properties"]["file"]["description"]
+    assert "One kind per request" in sent["properties"]["kind"]["description"]
     # The example is a made-up kind. What the kinds are is for the app to decide.
     assert "such as any_kind" in sent["properties"]["kind"]["description"]
     # The description is wrapped over lines, so it is put on one line first.

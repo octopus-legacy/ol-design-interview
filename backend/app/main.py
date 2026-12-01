@@ -19,6 +19,9 @@ def create_app() -> FastAPI:
         version="0.1.0",
         # A trailing slash gets a 404 in the usual error shape, not a redirect.
         redirect_slashes=False,
+        # The framework has a second docs page, which loads a script and fonts
+        # from hosts that /docs does not use. /docs is the one the README names.
+        redoc_url=None,
     )
 
     errors.register(app)

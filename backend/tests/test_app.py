@@ -18,6 +18,18 @@ def test_interactive_docs_are_on(client: TestClient) -> None:
     assert "/api/health" in client.get("/openapi.json").json()["paths"]
 
 
+def test_the_second_docs_page_is_off(client: TestClient) -> None:
+    """The framework also serves /redoc unless told not to.
+
+    That page loads a script and fonts from the internet, from hosts that /docs
+    does not use. The README says so only for /docs, so /docs is the only one.
+    """
+    response = client.get("/redoc")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+
+
 @pytest.mark.parametrize(
     "origin",
     [

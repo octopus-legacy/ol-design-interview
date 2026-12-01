@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
+import subprocess
+import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -10,8 +14,11 @@ from fastapi.testclient import TestClient
 
 from app import storage
 from app.main import create_app
+from tests.conftest import start, uploaded, url
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+# Made up, and unlike anything else that is ever written to the file.
+MARKER = "Zyxwvutsrq"
 
 
 def test_the_database_is_data_app_db_unless_app_db_says_otherwise(
@@ -96,3 +103,65 @@ def test_a_transaction_that_sqlite_already_undid_reports_the_first_error() -> No
     ):
         connection.execute("ROLLBACK")
         raise RuntimeError("the error that matters")
+
+
+# What a reset removes is gone from the file itself, not only from the tables.
+# Left to itself, SQLite marks the space as free and leaves the old bytes there,
+# where anything that reads the file can still find them.
+
+
+def reset_through_the_api(client: TestClient, path: Path) -> None:
+    assert client.post("/api/dev/reset").status_code == 200
+
+
+def reset_with_make_generate(client: TestClient, path: Path) -> None:
+    """Run the script behind `make generate` and `make reset`, in a process of its own."""
+    subprocess.run(
+        [sys.executable, "scripts/generate.py"],
+        cwd=REPO_ROOT / "backend",
+        env={**os.environ, "APP_DB": str(path)},
+        capture_output=True,
+        check=True,
+    )
+
+
+def files_holding_the_marker(path: Path) -> list[str]:
+    """The database, and any file SQLite keeps beside it, that still has the marker in it."""
+    beside = sorted(path.parent.glob(f"{path.name}*"))
+    return [file.name for file in beside if MARKER.encode() in file.read_bytes()]
+
+
+@pytest.mark.parametrize("reset", [reset_through_the_api, reset_with_make_generate])
+def test_a_reset_leaves_nothing_that_was_typed_in_the_file(
+    client: TestClient, db_path: Path, reset: Callable[[TestClient, Path], None]
+) -> None:
+    reset(client, db_path)
+    for number in range(5):
+        application = start(
+            client,
+            surname=f"{MARKER} surname {number}",
+            # The last one is too long for one page of the file, so it is spread over several.
+            details={"anything": f"{MARKER} detail {number} " * (20 if number < 4 else 2000)},
+        )
+        uploaded(client, application, filename=f"{MARKER} {number}.png", kind=f"{MARKER} kind")
+        # Typed over, as well as removed by the reset below.
+        saved = client.patch(url(application), json={"details": {"more": f"{MARKER} more"}})
+        assert saved.status_code == 200
+    assert files_holding_the_marker(db_path) == [db_path.name]
+
+    reset(client, db_path)
+
+    assert files_holding_the_marker(db_path) == []
+    assert len(client.get("/api/applications").json()["items"]) == 5
+
+
+def test_a_document_that_is_removed_leaves_nothing_in_the_file(
+    client: TestClient, db_path: Path
+) -> None:
+    application = start(client)
+    document = uploaded(client, application, filename=f"{MARKER}.png", kind=f"{MARKER} kind")
+    assert files_holding_the_marker(db_path) == [db_path.name]
+
+    assert client.delete(f"{url(application)}/documents/{document['id']}").status_code == 204
+
+    assert files_holding_the_marker(db_path) == []

@@ -30,11 +30,14 @@ make help       # every command
 
 `make result` delivers to the application in review that was submitted most
 recently. `make result OUTCOME=approved APP=<id>` chooses another. It works
-whether or not the API is running.
+whether or not the API is running. `OUTCOME` and `APP` count only on the command
+line, after `make result`. Set in the shell's environment, they are ignored and
+one line says so.
 
 `make dev API_PORT=8101 WEB_PORT=5181` moves either port. The app is then at
 `http://localhost:5181`. If either port is taken, `make dev` names it and stops
-before it starts anything.
+before it starts anything. The two servers stop together. If one exits,
+`make dev` says which and stops the other.
 
 Frontend, from `frontend/`: `bun run typecheck`, `bun run test`, `bun add <pkg>`.
 `bun run typecheck` covers the tests too. A test is a file named `*.test.ts` or
@@ -77,7 +80,7 @@ frontend/scripts/
   tokens-json.ts          writes tokens.json. tokens-json.test.ts tests it
   typecheck.test.ts       tests that tsconfig.test.json always finds a file to check
 sample-documents/         clear.png, blurry.png, expired.png and a README
-data/                     app.db, gitignored
+data/                     app.db, which git ignores. .gitkeep keeps the folder in the repo
 docs/                     API.md, the two stage documents and assets/ for the logo
 ```
 
@@ -92,7 +95,18 @@ docs/                     API.md, the two stage documents and assets/ for the lo
   writes it again and `bun run tokens:check` says whether the two are in step.
   Both run from `frontend/`. It does not include `tokens.candidate.css`.
 - `bun run tokens:json src/styles/tokens.candidate.css src/styles/tokens.candidate.json`
-  writes the candidate's own tokens in the same format, for a design tool.
+  writes the candidate's own tokens in the same format, for a design tool. The
+  second path is the JSON file to write. A path that ends in `.css` is refused
+  there, so a CSS file is never written over.
+- The export has limits, and the command names each token they apply to.
+  - A value that points at another token with `var()`, a time such as `150ms`
+    or a border such as `1px solid` is kept as text with no type. A design tool
+    may skip it.
+  - A token set again inside an at-rule, such as
+    `@media (prefers-reduced-motion: reduce)`, keeps the value set outside it.
+  - A token set twice outside any at-rule is an error, for example under `:root`
+    and again under `[data-theme="dark"]`. Keep that override in another CSS
+    file.
 - In `tokens.json` a size is in pixels and a font family is one font name. A size
   in rem in `tokens.css` is written at 16 pixels to 1rem, so `0.25rem` is `4px`.
   A font stack is written as its first font name.
@@ -150,9 +164,9 @@ inside. Only `surname` and `details` are allowed at the top level of a body. A
 save merges `details` at the top level only, and a key sent as `null` is removed.
 
 **Uploads are multipart, one file per request.** The form has two parts, `file`
-and `kind`. A form with more than one part named `file` is a
-`422 validation_error`. `kind` is free text, and the API has no list of kinds.
-The upload returns the document, not the application.
+and `kind`. A form with more than one part named `file`, or more than one named
+`kind`, is a `422 validation_error` on that field. `kind` is free text, and the
+API has no list of kinds. The upload returns the document, not the application.
 
 **Removing a document returns `204` with no body.**
 
@@ -178,5 +192,7 @@ applications, one in each status.
 
 All data here is invented. Use only invented details in forms, never a real
 person's. For uploads use only the three files in `sample-documents/`, never a
-file of the candidate's own. Uploaded files are not stored. Never commit anything
-from `data/`. It is gitignored, and `make generate` makes it again.
+file of the candidate's own. Uploaded files are not stored. Never commit the
+database in `data/`. Git ignores everything in that folder except
+`data/.gitkeep`, a placeholder that is tracked on purpose so the folder exists.
+`make generate` makes the database again.

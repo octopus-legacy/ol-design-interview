@@ -142,10 +142,8 @@ afterEach(() => {
 });
 
 describe("the tokens in tokens.css", () => {
-  // These tests read tokens.css as it is. They check the names and the types,
-  // and not how a value or a comment is written. The only values written out
-  // here are those of space and radius tokens. Each form a value can take, and
-  // each place a comment can be, is checked on made-up tokens, further down.
+  // These tests read tokens.css as it is. Each form a value can take, and each
+  // place a comment can be, is checked on made-up tokens, further down.
   // bun run tokens:check, which make lint runs, compares the whole of
   // tokens.json with tokens.css.
   const css = readFileSync(TOKENS_CSS, "utf8");
@@ -595,6 +593,176 @@ describe("reading the CSS", () => {
     expect(() => readCssTokens(css)).toThrow("--color-page is set twice, on lines 1 and 3");
   });
 
+  test("the error for a token set twice does not say to remove an override", () => {
+    const css = `:root { --color-card: #FFFFFF; }\n[data-theme="dark"] { --color-card: #000000; }`;
+
+    expect(() => readCssTokens(css)).toThrow(
+      "--color-card is set twice, on lines 1 and 2. The JSON can hold each token once. " +
+        "If one of the two is an override under another selector, move it to another CSS file. " +
+        "Otherwise remove one.",
+    );
+  });
+
+  test("a token set again inside an at-rule keeps the value set outside it", () => {
+    const css = [
+      ":root {",
+      "  --duration-spin: 1.2s; /* One turn of the spinner */",
+      "  --space-1: 0.25rem;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  :root {",
+      "    --duration-spin: 0s;",
+      "  }",
+      "}",
+    ].join("\n");
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value, token.description])).toEqual([
+      ["duration-spin", "1.2s", "One turn of the spinner"],
+      ["space-1", "0.25rem", undefined],
+    ]);
+    expect(tokens.map((token) => token.setAgainInAtRule)).toEqual([true, undefined]);
+    expect(tokens.map((token) => token.onlyInAtRule)).toEqual([undefined, undefined]);
+  });
+
+  test.each([
+    "@media (prefers-color-scheme: dark)",
+    "@media print",
+    "@supports (color: oklch(0 0 0))",
+    "@container card (min-width: 20rem)",
+    "@layer theme",
+  ])("%s is an at-rule that a token can be set again inside", (atRule) => {
+    const css = `:root { --color-page: #FFFFFF; }\n${atRule} {\n  :root { --color-page: #000000; }\n}`;
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value])).toEqual([["color-page", "#FFFFFF"]]);
+    expect(tokens[0]?.setAgainInAtRule).toBe(true);
+  });
+
+  test("an at-rule nested inside a rule counts too", () => {
+    const css = [
+      ":root {",
+      "  --duration-spin: 1.2s;",
+      "  @media (prefers-reduced-motion: reduce) {",
+      "    --duration-spin: 0s;",
+      "  }",
+      "}",
+    ].join("\n");
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value])).toEqual([["duration-spin", "1.2s"]]);
+    expect(tokens[0]?.setAgainInAtRule).toBe(true);
+  });
+
+  test("the value set outside any at-rule is kept wherever it comes in the file", () => {
+    const css = [
+      "@media (prefers-color-scheme: dark) { :root { --color-page: #000000; /* At night */ } }",
+      ":root { --color-muted: #4D506F; }",
+      ":root { --color-page: #FFFFFF; /* The page */ }",
+    ].join("\n");
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value, token.description])).toEqual([
+      ["color-muted", "#4D506F", undefined],
+      ["color-page", "#FFFFFF", "The page"],
+    ]);
+    expect(tokens.map((token) => token.setAgainInAtRule)).toEqual([undefined, true]);
+    expect(tokens.map((token) => token.onlyInAtRule)).toEqual([undefined, undefined]);
+  });
+
+  test("a comment on a value that was passed over is not the description of any token", () => {
+    const css = [
+      ":root { --duration-spin: 1.2s; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  :root {",
+      "    /* Stands still */",
+      "    --duration-spin: 0s; /* No motion */",
+      "    --duration-fade: 0s;",
+      "  }",
+      "}",
+    ].join("\n");
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value, token.description])).toEqual([
+      ["duration-spin", "1.2s", undefined],
+      ["duration-fade", "0s", undefined],
+    ]);
+  });
+
+  test("a token that is only set inside an at-rule keeps the first value set there", () => {
+    const css = [
+      "@media (prefers-color-scheme: dark) { :root { --color-page: #101010; } }",
+      "@media (prefers-contrast: more) { :root { --color-page: #000000; } }",
+    ].join("\n");
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value])).toEqual([["color-page", "#101010"]]);
+    expect(tokens[0]?.onlyInAtRule).toBe(true);
+    expect(tokens[0]?.setAgainInAtRule).toBeUndefined();
+  });
+
+  test("a token set at each step of @keyframes is not an error", () => {
+    const css = "@keyframes turn { from { --angle-turn: 0deg; } to { --angle-turn: 360deg; } }";
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value])).toEqual([["angle-turn", "0deg"]]);
+    expect(tokens[0]?.onlyInAtRule).toBe(true);
+  });
+
+  test("a token set twice outside any at-rule is an error even when it is also set inside one", () => {
+    const css = [
+      ":root { --space-gap: 1px; }",
+      "@media print { :root { --space-gap: 2px; } }",
+      ".card { --space-gap: 3px; }",
+    ].join("\n");
+
+    expect(() => readCssTokens(css)).toThrow("--space-gap is set twice, on lines 1 and 3");
+  });
+
+  test("an at-rule with no block, such as @import, has no tokens inside it", () => {
+    const css = [
+      `@charset "utf-8";`,
+      `@import url("other.css") layer(base);`,
+      "@layer base, theme;",
+      ":root { --color-page: #FFFFFF; }",
+      ".card { --color-page: #000000; }",
+    ].join("\n");
+
+    expect(() => readCssTokens(css)).toThrow("--color-page is set twice, on lines 4 and 5");
+  });
+
+  test("an @ in the middle of a selector does not start an at-rule", () => {
+    const css = ".wide\\@large { --color-page: #FFFFFF; }\n:root { --color-page: #000000; }";
+
+    expect(() => readCssTokens(css)).toThrow("--color-page is set twice, on lines 1 and 2");
+  });
+
+  test("text that looks like a token in the conditions of an at-rule is not a token", () => {
+    const css = "@supports ( --css: variables ) {\n  :root { --color-page: #FFFFFF; }\n}";
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value])).toEqual([["color-page", "#FFFFFF"]]);
+  });
+
+  test("a brace inside quotes, a comment or url() does not open or close a block", () => {
+    const css = [
+      "@media print {",
+      `  .a::before { content: "}"; background: url(}.png); } /* } */`,
+      "  :root { --color-page: #000000; }",
+      "}",
+      ":root { --color-page: #FFFFFF; }",
+    ].join("\n");
+
+    const tokens = readCssTokens(css);
+
+    expect(tokens.map((token) => [token.name, token.value])).toEqual([["color-page", "#FFFFFF"]]);
+    expect(tokens[0]?.setAgainInAtRule).toBe(true);
+  });
+
   test("a selector with two dashes in it is not a token", () => {
     const css = ".button--primary:hover { color: red; }\n:root { --color-page: #FFFFFF; }";
 
@@ -709,7 +877,7 @@ describe("with no arguments", () => {
 
     expect(result.stderr).toBe("");
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("Wrote src/styles/tokens.json from src/styles/tokens.css.");
+    expect(result.stdout).toBe("Wrote src/styles/tokens.json from src/styles/tokens.css.\n");
     // Names only. "With two paths", below, checks the values too, on made-up tokens.
     const json = JSON.parse(readFileSync(copy.json, "utf8"));
     const declarations = cssDeclarations(readFileSync(TOKENS_CSS, "utf8"));
@@ -729,6 +897,7 @@ describe("with no arguments", () => {
     expect(json.$description).toContain("A size in rem in the CSS is written in pixels, at 16 pixels to 1rem.");
     expect(json.$description).toContain("A font family is the first font name in its font stack.");
     expect(json.$description).not.toContain("no type");
+    expect(json.$description).not.toContain("at-rule");
   });
 
   test("--check reads the same two files", () => {
@@ -801,6 +970,131 @@ describe("with two paths", () => {
       "This script has no type for the values of these tokens, so they keep their CSS value as text and have no type: " +
         "--space-1, --color-page, --font-weight-heavy.",
     );
+  });
+
+  test("the command names the tokens it kept as text, after the line that says what it wrote", () => {
+    const css = [
+      "--space-1: 0.25em;",
+      "--space-2: 0.5rem;",
+      "--color-page: #FFFFFF;",
+      "--color-link: var(--color-page);",
+      "--duration-spin: 1.2s;",
+    ].join("\n");
+    writeFileSync(join(dir, "other.css"), css);
+
+    const result = run(["other.css", "other.json"], dir);
+
+    expect(result.stderr).toBe("");
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.split("\n")).toEqual([
+      "Wrote other.json from other.css.",
+      "Kept as text, with no type: --space-1, --color-link, --duration-spin. A design tool may skip these.",
+      "",
+    ]);
+  });
+
+  test("with every token typed and none set twice, the command prints only what it wrote", () => {
+    writeFileSync(join(dir, "other.css"), OTHER_CSS);
+
+    const result = run(["other.css", "other.json"], dir);
+
+    expect(result.stdout).toBe("Wrote other.json from other.css.\n");
+  });
+
+  test("the JSON and the command name the tokens that are set inside an at-rule", () => {
+    const css = [
+      ":root { --space-gap: 0.5rem; --space-edge: 1rem; }",
+      "@media (prefers-contrast: more) { :root { --space-gap: 1rem; --color-line: #000000; } }",
+    ].join("\n");
+    writeFileSync(join(dir, "other.css"), css);
+
+    const result = run(["other.css", "other.json"], dir);
+
+    const json = JSON.parse(readFileSync(join(dir, "other.json"), "utf8"));
+    expect(jsonTokens(json)).toEqual([
+      ["--space-gap", "8px"],
+      ["--space-edge", "16px"],
+      ["--color-line", "#000000"],
+    ]);
+    expect(json.$description).toContain(
+      "These tokens are set again inside an at-rule, such as @media. " +
+        "This file has the value set outside it, and not the value set inside: --space-gap.",
+    );
+    expect(json.$description).toContain(
+      "These tokens are only set inside an at-rule, such as @media. " +
+        "This file has the first value set there: --color-line.",
+    );
+    expect(result.stderr).toBe("");
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.split("\n")).toEqual([
+      "Wrote other.json from other.css.",
+      "Set again inside an at-rule, such as @media: --space-gap. The JSON has the value set outside it.",
+      "Only set inside an at-rule, such as @media: --color-line. The JSON has the first value set there.",
+      "",
+    ]);
+  });
+
+  test("--check passes for a file with a token set again inside an at-rule, and says nothing more", () => {
+    const css = ":root { --space-gap: 0.5rem; }\n@media (prefers-contrast: more) { :root { --space-gap: 1rem; } }";
+    writeFileSync(join(dir, "other.css"), css);
+    run(["other.css", "other.json"], dir);
+
+    const result = run(["--check", "other.css", "other.json"], dir);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toBe("other.json is up to date with other.css.\n");
+  });
+
+  test("the file to write cannot be the CSS file that is read, and the CSS is left as it was", () => {
+    mkdirSync(join(dir, "styles"));
+    writeFileSync(join(dir, "styles/other.css"), OTHER_CSS);
+
+    for (const second of ["styles/other.css", "./styles/../styles/other.css", join(dir, "styles/other.css")]) {
+      const result = run(["styles/other.css", second], dir);
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toContain("styles/other.css is a CSS file");
+      expect(result.stderr).toContain("Nothing was written.");
+      expect(result.stderr).toContain("styles/other.json");
+      expect(result.stderr).not.toContain("    at ");
+      expect(readFileSync(join(dir, "styles/other.css"), "utf8")).toBe(OTHER_CSS);
+    }
+  });
+
+  test("the file to write cannot be any other CSS file either", () => {
+    writeFileSync(join(dir, "other.css"), OTHER_CSS);
+    writeFileSync(join(dir, "tokens.CSS"), "--space-1: 0.25rem;\n");
+
+    for (const second of ["tokens.CSS", "new.css"]) {
+      const result = run(["other.css", second], dir);
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain(`${second} is a CSS file`);
+      expect(result.stderr).toContain("Nothing was written.");
+    }
+    expect(readFileSync(join(dir, "tokens.CSS"), "utf8")).toBe("--space-1: 0.25rem;\n");
+    expect(existsSync(join(dir, "new.css"))).toBe(false);
+  });
+
+  test("the two paths cannot be the same file, whatever its name ends in", () => {
+    writeFileSync(join(dir, "tokens.txt"), OTHER_CSS);
+
+    const result = run(["tokens.txt", "tokens.txt"], dir);
+
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stderr).toContain("Both paths are the same file: tokens.txt");
+    expect(result.stderr).toContain("Nothing was written.");
+    expect(readFileSync(join(dir, "tokens.txt"), "utf8")).toBe(OTHER_CSS);
+  });
+
+  test("a JSON file can have any other ending, such as .tokens", () => {
+    writeFileSync(join(dir, "other.css"), OTHER_CSS);
+
+    const result = run(["other.css", "other.tokens"], dir);
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, "other.tokens"), "utf8")).color.page.$type).toBe("color");
   });
 
   test("paths are taken from the folder the command is run in", () => {

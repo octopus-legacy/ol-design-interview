@@ -33,6 +33,15 @@ reset: generate ## The same as generate
 # on either port. If only one of the two could start, the app would be talking to
 # the wrong API, or to none. /dev/tcp is bash's own way to open a connection.
 # 127.0.0.1 and ::1 are both localhost, and a server can be on either.
+#
+# The two servers then run together and stop together. Left running by itself,
+# the app would have no API to call, or the API no app. Each server runs in a
+# shell of its own. When a server exits, its shell says so and signals the shell
+# that started both. In the recipe, $$$$ is the process id of that outer shell.
+# The outer shell, on that signal or on Ctrl-C, stops everything in its process
+# group with kill 0. On Ctrl-C that reaches the two inner shells before either
+# server has gone, so neither says that one stopped. It works this way, and not
+# with wait -n, because the bash that macOS ships is 3.2, which has no wait -n.
 dev: ## Run the API (API_PORT, default 8000) and the app (WEB_PORT, default 5173) together
 	@taken=""; \
 	for port in $(API_PORT) $(WEB_PORT); do \
@@ -45,9 +54,11 @@ dev: ## Run the API (API_PORT, default 8000) and the app (WEB_PORT, default 5173
 		echo "Something else on this machine is using a port that make dev needs. Stop that, or run on two other ports, for example: make dev API_PORT=8101 WEB_PORT=5181" >&2; \
 		exit 1; \
 	fi
-	@trap 'kill 0' EXIT INT TERM; \
-	( cd backend && uv run uvicorn app.main:app --reload --port $(API_PORT) ) & \
-	( cd frontend && bun run dev ) & \
+	@trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM; \
+	( cd backend && uv run uvicorn app.main:app --reload --port $(API_PORT); \
+	  echo "The API has stopped, so make dev is stopping the app too." >&2; kill $$$$ 2>/dev/null ) & \
+	( cd frontend && bun run dev; \
+	  echo "The app has stopped, so make dev is stopping the API too." >&2; kill $$$$ 2>/dev/null ) & \
 	wait
 
 dev-api: ## Run the API only
@@ -68,8 +79,20 @@ lint: ## Lint the backend, type-check the frontend and check tokens.json is in s
 # OUTCOME is approved, declined or more_info_needed. With no APP the result goes
 # to the application in review that was submitted most recently. The API does not
 # have to be running.
+#
+# Both count only when they are given on the command line. make also reads the
+# environment of the shell it was run from, and some shells set a variable named
+# APP for their own use. One that comes from there is passed over, and one line
+# says so.
+on_command_line = $(if $(findstring command line,$(origin $(1))),$($(1)))
+result_from_shell = $(strip $(foreach name,OUTCOME APP,$(if $(findstring environment,$(origin $(name))),$(name))))
+empty :=
+space := $(empty) $(empty)
+result_note = Ignored $(subst $(space), and ,$(result_from_shell)), set in your shell's environment and not on the command line. Pass OUTCOME and APP on the command line, as in: make result OUTCOME=approved APP=<id>
+
 result: ## Deliver a result now: make result OUTCOME=approved [APP=<id>]
-	@cd backend && uv run python scripts/result.py "$(OUTCOME)" "$(APP)"
+	@$(if $(result_from_shell),echo "$(result_note)" >&2;) \
+	cd backend && uv run python scripts/result.py "$(call on_command_line,OUTCOME)" "$(call on_command_line,APP)"
 
 clean: ## Remove the database, caches and installed dependencies
 	rm -rf data/*.db data/*.db-journal

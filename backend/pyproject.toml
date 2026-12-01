@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "The pre-built API for the design engineer interview exercise"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115",
+    # 0.132 is the first release that reads a body as JSON only when it is sent
+    # with the JSON content type. docs/API.md describes that behaviour.
+    "fastapi>=0.132",
     "uvicorn[standard]>=0.32",
     "pydantic>=2.9",
     "python-multipart>=0.0.34",

@@ -20,6 +20,8 @@ from tests.conftest import FakeClock, check_statuses, deliver, start, submitted,
 BACKEND = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND.parent
 OUTCOMES = ["approved", "declined", "more_info_needed"]
+# The two variables that `make result` takes on its command line.
+FROM_MAKE = ("OUTCOME", "APP")
 
 needs_make = pytest.mark.skipif(
     not (shutil.which("make") and shutil.which("uv")), reason="make and uv are not installed"
@@ -38,12 +40,20 @@ def run_result(path: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def run_make_result(path: Path, *variables: str) -> subprocess.CompletedProcess[str]:
-    """Run `make result` itself from the repo root, against a temporary file."""
+def run_make_result(
+    path: Path, *variables: str, shell: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run `make result` itself from the repo root, against a temporary file.
+
+    The variables are given on the command line, as in `make result OUTCOME=approved`.
+    `shell` is what the shell has set in its environment before make runs.
+    """
+    # Whatever the shell running the tests has set for these two is left behind.
+    inherited = {name: value for name, value in os.environ.items() if name not in FROM_MAKE}
     return subprocess.run(
         ["make", "--no-print-directory", "result", *variables],
         cwd=REPO_ROOT,
-        env={**os.environ, "APP_DB": str(path)},
+        env={**inherited, **(shell or {}), "APP_DB": str(path)},
         capture_output=True,
         text=True,
         check=False,
@@ -301,3 +311,91 @@ def test_make_result_fails_when_the_script_does(
     assert result.returncode != 0
     assert mention in result.stderr
     assert client.get(url(application)).json() == application
+
+
+# OUTCOME and APP count only on the command line. Some shells set a variable
+# named APP for their own use, and make would otherwise read it as the id.
+
+
+def assert_passed_over(result: subprocess.CompletedProcess[str], *names: str) -> None:
+    """One line on stderr names each variable that was ignored and says where to put it."""
+    [line] = [line for line in result.stderr.splitlines() if "command line" in line]
+    for name in FROM_MAKE:
+        assert (name in line.split("Pass")[0]) == (name in names)
+    assert "make result OUTCOME=" in line
+
+
+@needs_make
+@pytest.mark.parametrize("from_the_shell", ["Terminal", "app_missing", "the id of another"])
+def test_make_result_passes_over_an_app_that_the_shell_set(
+    client: TestClient, db_path: Path, fake_clock: FakeClock, from_the_shell: str
+) -> None:
+    other = waiting(client)
+    fake_clock.advance(1)
+    latest = waiting(client, surname="Okoro")
+    if from_the_shell == "the id of another":
+        from_the_shell = other["id"]
+
+    result = run_make_result(db_path, "OUTCOME=approved", shell={"APP": from_the_shell})
+
+    assert result.returncode == 0
+    # With no APP on the command line, it goes to the one submitted most recently.
+    [line] = result.stdout.splitlines()
+    assert latest["id"] in line
+    assert client.get(url(latest)).json()["status"] == "approved"
+    assert client.get(url(other)).json() == other
+    assert_passed_over(result, "APP")
+    assert len(result.stderr.splitlines()) == 1
+    # The line names the variable. It does not repeat what the shell had in it.
+    assert from_the_shell not in result.stderr
+
+
+@needs_make
+def test_make_result_passes_over_an_outcome_that_the_shell_set(
+    client: TestClient, db_path: Path
+) -> None:
+    application = waiting(client)
+
+    result = run_make_result(db_path, shell={"OUTCOME": "approved"})
+
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert_passed_over(result, "OUTCOME")
+    assert "OUTCOME is missing" in result.stderr
+    assert client.get(url(application)).json() == application
+
+
+@needs_make
+def test_make_result_says_so_in_one_line_when_the_shell_set_both(
+    client: TestClient, db_path: Path
+) -> None:
+    application = waiting(client)
+
+    result = run_make_result(db_path, shell={"OUTCOME": "approved", "APP": application["id"]})
+
+    assert result.returncode != 0
+    assert_passed_over(result, "OUTCOME", "APP")
+    assert client.get(url(application)).json() == application
+
+
+@needs_make
+def test_make_result_takes_the_command_line_whatever_the_shell_set(
+    client: TestClient, db_path: Path, fake_clock: FakeClock
+) -> None:
+    application = waiting(client)
+    fake_clock.advance(1)
+    other = waiting(client, surname="Okoro")
+
+    result = run_make_result(
+        db_path,
+        "OUTCOME=more_info_needed",
+        f"APP={application['id']}",
+        shell={"OUTCOME": "declined", "APP": other["id"]},
+    )
+
+    assert result.returncode == 0
+    assert result.stderr == ""
+    [line] = result.stdout.splitlines()
+    assert application["id"] in line
+    assert client.get(url(application)).json()["status"] == "more_info_needed"
+    assert client.get(url(other)).json() == other

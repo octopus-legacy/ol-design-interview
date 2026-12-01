@@ -23,8 +23,7 @@ Stage 2 is with different people. We will not have seen your Stage 1 session.
 
 So the first two or three minutes are yours. Tell us:
 
-- who the customer is
-- the flow
+- the flow you decided on in Stage 1
 - the slice you chose
 - how you will break the hour into iterations
 
@@ -59,15 +58,16 @@ needs that is missing goes in `frontend/src/styles/tokens.candidate.css`.
 
 By the end, the system exists in two places:
 
-- **In a design tool.** Paper, Figma or whatever you use.
+- **In a design tool.** Figma, the Paper app or whatever you use.
 - **In code.** In `frontend/`, running in the browser.
 
-Start from either side. We want to see both.
+Start from either side. We want to see both. Around halfway, if we have seen only
+one side, we will ask to see the other.
 
 ### Iterations
 
 Work in iterations. Each iteration ends with something that works and adds to the
-system.
+system. Something that works can be in the design tool or in code.
 
 At each boundary we will ask what the iteration added.
 
@@ -166,17 +166,16 @@ Every upload then takes 30 seconds to settle, not 4.
 
 ## Commands
 
-```bash
-make dev                                # API on :8000, app on :5173
-make result OUTCOME=more_info_needed    # deliver a result now
-make reset                              # put the five example applications back, remove the rest
-make lint                               # type-check the app, and check the backend and tokens.json
-
-curl localhost:8000/api/applications    # every application, newest first
-```
+| Command | What it does |
+| --- | --- |
+| `make dev` | Runs the API on port 8000 and the app on port 5173 |
+| `make result OUTCOME=more_info_needed` | Delivers a result now |
+| `make reset` | Puts the five example applications back and removes the rest |
+| `make lint` | Type-checks the app, and checks the backend and `tokens.json` |
+| `curl localhost:8000/api/applications` | Lists every application, newest first |
 
 `bun add <package>` in `frontend/` if you want a dependency. Any library is
-allowed, and it counts neither for nor against you.
+allowed. The components are still yours to make, on the tokens.
 
 ---
 

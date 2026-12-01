@@ -57,8 +57,8 @@ are what you will build from.
 ## Keep your own record
 
 Stage 2 is with different people. They will not have seen this session, and you
-will start by briefing them on who the customer is, the flow, the slice you chose
-and how you will break the hour into iterations.
+will start by briefing them on what you decided here: the flow, the slice you
+chose and how you will break the hour into iterations.
 
 So before you leave, write the slice down, and take a photo of the board and your
 wireframes. That record is yours, and it is what you will brief from.

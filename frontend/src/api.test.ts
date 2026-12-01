@@ -58,9 +58,13 @@ function onlyCall(): Call {
   return call;
 }
 
-/** The headers of a call, with their names in lower case. */
+/**
+ * The headers of a call, with their names in lower case. Bun's Headers does
+ * that by itself. A DOM library added for component tests can replace Headers
+ * with one that keeps the capitals, so the names are put in lower case here too.
+ */
 function headersOf(call: Call) {
-  return Object.fromEntries(new Headers(call.init.headers));
+  return Object.fromEntries([...new Headers(call.init.headers)].map(([name, value]) => [name.toLowerCase(), value]));
 }
 
 /** The JSON body of a call, read back into a value. */
@@ -109,6 +113,35 @@ const APPLICATION: Application = {
   updated_at: "2026-02-09T10:24:51.000Z",
   submitted_at: null,
 };
+
+describe("these tests", () => {
+  test("read header names in lower case, whatever the Headers in use does with capitals", async () => {
+    // A DOM library added for component tests can put a Headers of its own in
+    // place of Bun's, and some keep the capitals of a name. This one does.
+    class KeepsCapitals {
+      private readonly pairs: [string, string][];
+
+      constructor(init: Record<string, string> = {}) {
+        this.pairs = Object.entries(init);
+      }
+
+      [Symbol.iterator]() {
+        return this.pairs[Symbol.iterator]();
+      }
+    }
+    const realHeaders = globalThis.Headers;
+    globalThis.Headers = KeepsCapitals as unknown as typeof Headers;
+
+    try {
+      fakeFetch(() => json({ status: "ok" }));
+      await health();
+
+      expect(headersOf(onlyCall())).toEqual(JSON_ONLY_ACCEPTED);
+    } finally {
+      globalThis.Headers = realHeaders;
+    }
+  });
+});
 
 describe("each call", () => {
   test("health reads /api/health", async () => {

@@ -23,7 +23,8 @@
 //
 // Known limits. Where this script has no type for a value, the token keeps its
 // CSS value as text and has no type. The description at the top of the JSON
-// names those tokens. A design tool may skip them.
+// names those tokens, and so does the command when it writes the file. A design
+// tool may skip them.
 //
 //   - A size in a unit other than px or rem.
 //   - A colour in a notation other than hex, rgb() or rgba(), such as hsl() or a
@@ -33,6 +34,22 @@
 //   - A value that points at another token, such as var(--color-primary). The
 //     format has its own way to write that, {color.primary}. This script does
 //     not use it.
+//   - A time such as 150ms, an easing such as ease-out, or a border such as
+//     1px solid. The format has types for these. This script does not write
+//     them.
+//
+// A token that is set more than once. The JSON can hold each token once.
+//
+//   - Set again inside an at-rule, such as @media (prefers-reduced-motion: reduce)
+//     or @media (prefers-color-scheme: dark). The JSON has the value set outside
+//     any at-rule, and the value inside is passed over.
+//   - Only set inside an at-rule. The JSON has the first value set there.
+//   - Set twice outside any at-rule, such as under :root and again under
+//     [data-theme="dark"]. That is an error, because this script cannot tell
+//     which of the two a design tool should have.
+//
+// The description at the top of the JSON names the tokens in the first two
+// cases, and so does the command when it writes the file.
 //
 // Three more things to know.
 //
@@ -78,6 +95,10 @@ export interface CssToken {
   /** Where the token is in the file. A token can run over more than one line. */
   startLine: number;
   endLine: number;
+  /** True when the token is also set inside an at-rule, such as @media. That value is not this one. */
+  setAgainInAtRule?: true;
+  /** True when the token is set inside an at-rule and nowhere else. The value is the first one set there. */
+  onlyInAtRule?: true;
 }
 
 // A comment, matched whole, so that a custom property inside one is skipped.
@@ -96,11 +117,20 @@ const STRING_OR_URL = /"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|url\(\s
 const TOKEN = new RegExp(
   String.raw`(?<=^|[\s{;]|\*\/)--(?<name>[^\s:;{}()]+)\s*:(?<value>(?:\/\*[\s\S]*?\*\/|${STRING_OR_URL.source}|[^;{}])*)`,
 );
-// A string or a url() outside a token is matched whole too, and then passed
-// over. Without that, text that looks like the start of a comment inside one,
-// such as content: "/*", would take in the tokens after it. Capitals make no
-// difference to url(, as in CSS.
-const COMMENT_OR_TOKEN = new RegExp(`${COMMENT.source}|${TOKEN.source}|${STRING_OR_URL.source}`, "gi");
+// The start of an at-rule, such as @media. It must begin a statement, so that an
+// @ in the middle of a selector, as in .wide\@large, is not read as one.
+const AT_RULE = /(?<=^|[\s{};]|\*\/)(?<atRule>@[\w-]+)/;
+// What opens a block, closes one, or ends a statement.
+const PUNCTUATION = /(?<punctuation>[{};])/;
+// Everything that is read from the CSS, in one pass. A string or a url() outside
+// a token is matched whole too, and then passed over. Without that, text that
+// looks like the start of a comment inside one, such as content: "/*", would
+// take in the tokens after it, and a brace inside one would open or close a
+// block. Capitals make no difference to url(, as in CSS.
+const PIECE = new RegExp(
+  `${COMMENT.source}|${TOKEN.source}|${STRING_OR_URL.source}|${AT_RULE.source}|${PUNCTUATION.source}`,
+  "gi",
+);
 // The pieces of a value that are read whole, in the order TOKEN tries them. Text
 // that looks like a comment inside a string or a url() is part of that piece.
 const COMMENT_OR_STRING_OR_URL = new RegExp(`${COMMENT.source}|${STRING_OR_URL.source}`, "gi");
@@ -122,27 +152,52 @@ const NAME = /^[\p{L}\p{M}\p{N}_-]+$/u;
  * after it, which is about that and not about the token. A comment between a
  * value and its semicolon is the description only when the token has no other.
  * A token that was commented out is never a description.
+ *
+ * A token can be set more than once. The value kept is the one set outside any
+ * at-rule, and a value set inside an at-rule, such as @media, is passed over.
+ * A token that is only set inside an at-rule keeps the first value set there.
+ * A token set twice outside any at-rule is an error.
  */
 export function readCssTokens(css: string): CssToken[] {
   const tokens: CssToken[] = [];
+  // For each name, the value that is kept, and whether it was set inside an at-rule.
+  const kept = new Map<string, { token: CssToken; inAtRule: boolean }>();
+  // The token read last, whether or not it was kept. A comment on its line is about it.
+  let lastRead: CssToken | undefined;
   let commentAbove: { text: string; endLine: number; endIndex: number } | undefined;
+  // The blocks that are open, innermost last. True for one that an at-rule opened.
+  const openBlocks: boolean[] = [];
+  // True from the start of an at-rule to the brace or the semicolon that follows it.
+  let atRuleStarted = false;
 
-  for (const match of css.matchAll(COMMENT_OR_TOKEN)) {
+  for (const match of css.matchAll(PIECE)) {
     const startLine = lineNumberAt(css, match.index);
     const endLine = lineNumberAt(css, match.index + match[0].trimEnd().length);
-    const { comment, name, value } = match.groups ?? {};
+    const { comment, name, value, atRule, punctuation } = match.groups ?? {};
 
     if (comment !== undefined) {
       const text = COMMENTED_OUT_TOKEN.test(comment) ? "" : onOneLine(comment);
-      const lastToken = tokens.at(-1);
-      if (lastToken && lastToken.endLine === startLine) {
-        if (text) lastToken.description = text;
+      if (lastRead && lastRead.endLine === startLine) {
+        if (text) lastRead.description = text;
       } else {
         commentAbove = { text, endLine, endIndex: match.index + match[0].length };
       }
       continue;
     }
+    if (atRule !== undefined) {
+      atRuleStarted = true;
+      continue;
+    }
+    if (punctuation !== undefined) {
+      if (punctuation === "{") openBlocks.push(atRuleStarted);
+      if (punctuation === "}") openBlocks.pop();
+      atRuleStarted = false;
+      continue;
+    }
+    // A string or a url() outside a token, which is passed over.
     if (name === undefined || value === undefined) continue;
+    // The conditions of an at-rule can look like a token, as in @supports ( --css: variables ).
+    if (atRuleStarted) continue;
 
     if (!NAME.test(name)) {
       throw new TokensError(
@@ -151,16 +206,8 @@ export function readCssTokens(css: string): CssToken[] {
       );
     }
 
-    const earlier = tokens.find((token) => token.name === name);
-    if (earlier) {
-      throw new TokensError(
-        `--${name} is set twice, on lines ${earlier.startLine} and ${startLine}. ` +
-          "The JSON can hold each token once. Remove one of them.",
-      );
-    }
-
-    const { kept, comments } = splitComments(value);
-    const token: CssToken = { name, value: kept, startLine, endLine };
+    const { kept: valueKept, comments } = splitComments(value);
+    const token: CssToken = { name, value: valueKept, startLine, endLine };
     const isDirectlyAbove =
       commentAbove !== undefined &&
       startLine - commentAbove.endLine <= 1 &&
@@ -168,7 +215,32 @@ export function readCssTokens(css: string): CssToken[] {
     const description = (isDirectlyAbove && commentAbove?.text) || comments;
     if (description) token.description = description;
     commentAbove = undefined;
-    tokens.push(token);
+    lastRead = token;
+
+    const inAtRule = openBlocks.includes(true);
+    const earlier = kept.get(name);
+
+    if (earlier === undefined) {
+      if (inAtRule) token.onlyInAtRule = true;
+      tokens.push(token);
+      kept.set(name, { token, inAtRule });
+    } else if (inAtRule) {
+      // An override, or one more value where there are only overrides. It is passed over.
+      if (!earlier.inAtRule) earlier.token.setAgainInAtRule = true;
+    } else if (earlier.inAtRule) {
+      // Every value so far was inside an at-rule. This one is outside, so it is the one to keep.
+      token.setAgainInAtRule = true;
+      tokens.splice(tokens.indexOf(earlier.token), 1);
+      tokens.push(token);
+      kept.set(name, { token, inAtRule });
+    } else {
+      throw new TokensError(
+        `--${name} is set twice, on lines ${earlier.token.startLine} and ${startLine}. ` +
+          "The JSON can hold each token once. " +
+          "If one of the two is an override under another selector, move it to another CSS file. " +
+          "Otherwise remove one.",
+      );
+    }
   }
 
   return tokens;
@@ -559,11 +631,41 @@ function readArguments(args: string[]): Arguments {
   if (jsonPath === undefined || others.length > 0) {
     throw new TokensError(`Give no paths, or two: the CSS file to read, then the JSON file to write.\n\n${USAGE}`);
   }
-  return { check, cssPath: resolve(cssPath), jsonPath: resolve(jsonPath) };
+  const resolved = { check, cssPath: resolve(cssPath), jsonPath: resolve(jsonPath) };
+  refuseToWriteOverCss(resolved);
+  return resolved;
 }
 
-/** Reads the CSS and returns the text of the JSON file that goes with it. */
-function expectedJson(cssPath: string): string {
+/**
+ * Stops before a CSS file is written over with JSON. The second path is the
+ * file to write, and it is easy to give the CSS file there by mistake, when the
+ * JSON file does not exist yet and the shell completes the path.
+ */
+function refuseToWriteOverCss({ cssPath, jsonPath }: Arguments): void {
+  if (jsonPath.toLowerCase().endsWith(".css")) {
+    const suggestion = shown(cssPath).replace(/(\.css)?$/i, ".json");
+    throw new TokensError(
+      `The second path is the JSON file to write, and ${shown(jsonPath)} is a CSS file. Nothing was written. ` +
+        `Give another path for the JSON, such as ${suggestion}.`,
+    );
+  }
+  if (jsonPath === cssPath) {
+    throw new TokensError(
+      `Both paths are the same file: ${shown(cssPath)}. The first is the CSS file to read ` +
+        "and the second is the JSON file to write. Nothing was written.",
+    );
+  }
+}
+
+/** The JSON file that goes with a CSS file, and what there is to say about it once it is written. */
+interface Expected {
+  json: string;
+  /** One line for each thing a person should know that the JSON does not show at a glance. */
+  notes: string[];
+}
+
+/** Reads the CSS and returns the text of the JSON file that goes with it, and the notes on it. */
+function expectedJson(cssPath: string): Expected {
   if (!existsSync(cssPath)) {
     throw new TokensError(
       `Cannot find the CSS file to read: ${shown(cssPath)}\n` +
@@ -578,8 +680,26 @@ function expectedJson(cssPath: string): string {
     );
   }
 
-  const file = toDesignTokens(tokens, fileDescription(namesWithNoType(tokens)));
-  return `${JSON.stringify(file, null, 2)}\n`;
+  const noType = namesWithNoType(tokens);
+  const setAgain = tokens.filter((token) => token.setAgainInAtRule).map((token) => `--${token.name}`);
+  const onlyInAtRule = tokens.filter((token) => token.onlyInAtRule).map((token) => `--${token.name}`);
+
+  const file = toDesignTokens(tokens, fileDescription(noType, setAgain, onlyInAtRule));
+  const notes: string[] = [];
+  if (noType.length > 0) {
+    notes.push(`Kept as text, with no type: ${noType.join(", ")}. A design tool may skip these.`);
+  }
+  if (setAgain.length > 0) {
+    notes.push(
+      `Set again inside an at-rule, such as @media: ${setAgain.join(", ")}. The JSON has the value set outside it.`,
+    );
+  }
+  if (onlyInAtRule.length > 0) {
+    notes.push(
+      `Only set inside an at-rule, such as @media: ${onlyInAtRule.join(", ")}. The JSON has the first value set there.`,
+    );
+  }
+  return { json: `${JSON.stringify(file, null, 2)}\n`, notes };
 }
 
 /** True for the pair of files that the script uses when it is given no paths. */
@@ -589,17 +709,28 @@ function isDefaultPair(cssPath: string, jsonPath: string): boolean {
 
 /**
  * The note at the top of the JSON: what made the file, how to make it again,
- * how the values are written, and which tokens have no type.
+ * how the values are written, which tokens have no type, and which are set
+ * inside an at-rule.
  *
  * It names no file, so the same CSS gives the same JSON wherever the two files
  * are.
  */
-function fileDescription(noType: string[]): string {
+function fileDescription(noType: string[], setAgain: string[], onlyInAtRule: string[]): string {
   const keptAsText =
     noType.length === 0
       ? ""
       : " This script has no type for the values of these tokens, so they keep their CSS value as text " +
         `and have no type: ${noType.join(", ")}.`;
+  const setAgainInAtRule =
+    setAgain.length === 0
+      ? ""
+      : " These tokens are set again inside an at-rule, such as @media. " +
+        `This file has the value set outside it, and not the value set inside: ${setAgain.join(", ")}.`;
+  const setOnlyInAtRule =
+    onlyInAtRule.length === 0
+      ? ""
+      : " These tokens are only set inside an at-rule, such as @media. " +
+        `This file has the first value set there: ${onlyInAtRule.join(", ")}.`;
 
   return (
     "Generated by scripts/tokens-json.ts from the CSS file that holds the design tokens. " +
@@ -610,7 +741,9 @@ function fileDescription(noType: string[]): string {
     "A colour is its red, green and blue parts from 0 to 1, with its alpha and its hex code. " +
     "A size is a number of pixels. A size in rem in the CSS is written in pixels, at 16 pixels to 1rem. " +
     "A font family is the first font name in its font stack." +
-    keptAsText
+    keptAsText +
+    setAgainInAtRule +
+    setOnlyInAtRule
   );
 }
 
@@ -623,14 +756,15 @@ function shown(path: string): string {
   return fromHere.startsWith("..") ? path : fromHere;
 }
 
-function write(expected: string, { cssPath, jsonPath }: Arguments): number {
+function write(expected: Expected, { cssPath, jsonPath }: Arguments): number {
   mkdirSync(dirname(jsonPath), { recursive: true });
-  writeFileSync(jsonPath, expected);
+  writeFileSync(jsonPath, expected.json);
   console.log(`Wrote ${shown(jsonPath)} from ${shown(cssPath)}.`);
+  for (const note of expected.notes) console.log(note);
   return 0;
 }
 
-function check(expected: string, { cssPath, jsonPath }: Arguments): number {
+function check(expected: Expected, { cssPath, jsonPath }: Arguments): number {
   const howToFix = isDefaultPair(cssPath, jsonPath)
     ? "To make it again, run bun run tokens:json in the frontend folder."
     : "To make it again, run bun run tokens:json with the same two paths.";
@@ -642,7 +776,7 @@ function check(expected: string, { cssPath, jsonPath }: Arguments): number {
 
   // Git can check a file out with Windows line endings. That is not a change to the tokens.
   const current = readFileSync(jsonPath, "utf8").replaceAll("\r\n", "\n");
-  if (current !== expected) {
+  if (current !== expected.json) {
     console.error(`${shown(jsonPath)} is out of date. It does not match ${shown(cssPath)}. ${howToFix}`);
     return 1;
   }

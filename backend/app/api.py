@@ -61,7 +61,8 @@ UPLOAD_FORM = {
                             "type": "string",
                             "maxLength": uploads.MAX_KIND_LENGTH,
                             "description": "What the document is. Free text chosen by "
-                            "the app, such as any_kind. The API has no list of kinds.",
+                            "the app, such as any_kind. The API has no list of kinds. "
+                            "One kind per request.",
                         },
                     },
                 }
@@ -116,7 +117,8 @@ def upload_document(
 
     Send a multipart form with two parts: file, and kind as text. That is one
     file per request, and a form with more than one part named file is refused.
-    The file is measured and then discarded. It is never stored, only described.
+    So is a form with more than one part named kind. The file is measured and
+    then discarded. It is never stored, only described.
 
     The document starts as processing and settles a few seconds later. Its file
     name decides the result: a name containing blurry or expired is rejected for

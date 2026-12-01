@@ -39,7 +39,8 @@ class Upload:
 async def read(request: Request) -> Upload:
     """Read a multipart form with two parts: file, and kind as text.
 
-    One file per request. A form with more than one part named file is refused.
+    One file and one kind per request. A form with more than one part named
+    file, or more than one named kind, is refused.
     """
     content_type, options = parse_options_header(request.headers.get("content-type"))
     if content_type != b"multipart/form-data":
@@ -104,6 +105,11 @@ async def read(request: Request) -> Upload:
             "Send a kind as text in a form part named kind, for example any_kind. "
             "It says what the document is, and any text will do."
         )
+    elif form.parts_named_kind > 1:
+        # Keeping the last kind and dropping the rest would hide a mistake in the app.
+        problems["kind"] = (
+            f"The form has {form.parts_named_kind} parts named kind. Send one kind per request."
+        )
     elif len(form.kind) > MAX_KIND_BYTES:
         # Only the start of it was kept, so there is nothing to trim and measure.
         problems["kind"] = (
@@ -141,6 +147,8 @@ class _Form:
         self.size_bytes = 0
         # How many parts are named file, whether or not each one holds a file.
         self.parts_named_file = 0
+        # How many parts are named kind, whether or not each one holds text.
+        self.parts_named_kind = 0
         # Set once the last boundary has been read, which is how a whole form ends.
         self.ended = False
         # The part being read: "file", "kind", or None for a part that is ignored.
@@ -181,6 +189,8 @@ class _Form:
         name, filename = options.get(b"name"), options.get(b"filename")
         if name == b"file":
             self.parts_named_file += 1
+        if name == b"kind":
+            self.parts_named_kind += 1
         # A browser sends an empty file name when no file was chosen.
         if name == b"file" and filename:
             self._part = "file"

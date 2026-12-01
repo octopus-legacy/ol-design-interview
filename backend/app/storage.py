@@ -71,6 +71,10 @@ def connect() -> Iterator[sqlite3.Connection]:
         connection.row_factory = sqlite3.Row
         # SQLite only enforces foreign keys on a connection that asks for it.
         connection.execute("PRAGMA foreign_keys = ON")
+        # Left to itself, SQLite keeps the bytes of a row it has removed in the
+        # file, in space it marks as free. With this, they are written over with
+        # zeros, so what `make reset` removes is gone from the file as well.
+        connection.execute("PRAGMA secure_delete = ON")
         connection.executescript(SCHEMA)
         yield connection
     finally:

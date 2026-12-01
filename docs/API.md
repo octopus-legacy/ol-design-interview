@@ -318,7 +318,8 @@ The body is a multipart form with two parts:
 
 One file per request. A form with more than one part named `file` is refused
 with a `422 validation_error` on the field `file`. To upload two files, make two
-requests.
+requests. A form with more than one part named `kind` is refused the same way,
+on the field `kind`.
 
 In the browser, build a `FormData` object and send it as the body. Leave the
 `Content-Type` header unset and the browser writes it in full.
@@ -486,7 +487,7 @@ Time is the real clock. Nothing is sped up or simulated, so a 6 second wait take
 - **JSON needs its header.** Send `Content-Type: application/json` with a JSON
   body. Without it the body is not read as JSON and the answer is a `422`.
 - **Uploads are multipart, one file per request.** Do not set `Content-Type`
-  yourself. To upload two files, make two requests.
+  yourself. To upload two files, make two requests. Send `kind` once too.
 - **An upload answers with the document, not the application.**
 - **Removing a document answers `204` with no body.** Code that parses every
   response as JSON will fail on it.
@@ -565,20 +566,37 @@ made-up `kind`. Those are examples only, not a list to follow.
 ## Try it from the terminal
 
 With `make dev` running, from the root of the repo. This takes the example draft
-through a request for more information to an approval.
+through a request for more information to an approval. Each result takes 6
+seconds to arrive, so the block waits 7 seconds after each submit and takes
+about 15 seconds in all.
 
 ```bash
 A=localhost:8000/api/applications/app_7c1e5a9d03b2
 
-curl $A                                   # read it
+curl $A
 curl -X PATCH $A \
   -H 'Content-Type: application/json' \
   -d '{"surname": "info", "details": {"any_key": "any value"}}'
-curl -X POST $A/submit                    # 202, in_review
-curl $A                                   # 6 seconds later: more_info_needed
+curl -X POST $A/submit
+sleep 7
+curl $A
 curl -X POST $A/documents \
   -F kind=any_kind -F file=@sample-documents/clear.png
-curl -X POST $A/submit                    # 202, in_review again
-curl $A                                   # 6 seconds later: approved, with an account
-make reset                                # put the examples back
+curl -X POST $A/submit
+sleep 7
+curl $A
+make reset
 ```
+
+What each step answers, in order:
+
+| Step | Answer |
+| --- | --- |
+| `curl $A` | The example draft |
+| The `PATCH` | `200`, with the surname `info` saved |
+| The first submit | `202`, and the status is `in_review` |
+| `curl $A`, after the wait | The status is `more_info_needed` |
+| The upload | `201` and the document, which is `processing` |
+| The second submit | `202`, and the status is `in_review` again |
+| `curl $A`, after the wait | The status is `approved`, with an account |
+| `make reset` | Puts the examples back |
