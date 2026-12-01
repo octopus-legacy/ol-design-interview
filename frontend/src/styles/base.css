@@ -1,0 +1,50 @@
+/*
+  A small reset. It applies the tokens to plain HTML elements and does nothing
+  else. There are no component classes here.
+*/
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  /* A plain margin round the page, in place of the browser's own. Change it when you add a layout. */
+  margin: var(--space-5);
+  background-color: var(--color-page);
+  color: var(--color-on-page);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+/* Form controls do not pick up the page font unless they are told to. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Links keep their underline. They are the same colour as the text, so the underline is what marks them out. */
+a {
+  color: var(--color-interactive);
+}
+
+:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-interactive);
+  outline-offset: var(--focus-outline-offset);
+}
