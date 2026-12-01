@@ -1,0 +1,41 @@
+docs/STAGE-2-BUILD.md
+  s_0ec9b2e556e734::t_f9b636ababcbdd 121
+  s_0ec9b2e556e734::t_11aad30b348ca0 139-140
+  s_0ec9b2e556e734::t_17f7a816cfb74b 76-79
+  s_0ec9b2e556e734::t_8fe8a045d68c9f 171-172
+  s_0ec9b2e556e734::t_ebbdc614004995 15-17
+  s_0ec9b2e556e734::t_92f575c236cb53 34,41-43,47-50,52
+  s_0ec9b2e556e734::t_515cf21d20c587 157-159
+  s_0ec9b2e556e734::t_45aecccea7929e 88-106,114,116-120,122-138,141-149,151-152
+  s_0ec9b2e556e734::t_affacbb80fa287 14
+docs/TOKENS-AND-TOOLS.md
+  s_0ec9b2e556e734::t_c42f15b21991be 41-44
+  s_0ec9b2e556e734::t_f057687438b25b 76,78-81,84-85
+README.md
+  s_0ec9b2e556e734::t_57f58b68f920b4 36-38,46-57,60-62
+  s_0ec9b2e556e734::t_d503bbf0249f98 20-25
+  s_0ec9b2e556e734::t_5a89ad06aa3253 71-73
+  s_0ec9b2e556e734::t_bc640a8a4716d0 124-127
+docs/STAGE-1-WHITEBOARD.md
+  s_0ec9b2e556e734::t_fe3c183822b425 60-62
+  s_0ec9b2e556e734::t_37eee555cd5bb1 90-92
+  s_0ec9b2e556e734::t_15226edfb66fcc 40-42
+  s_0ec9b2e556e734::t_f56cbc545809df 20-23
+  s_0ec9b2e556e734::t_003613110ea356 98-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3d1c0a96d35e8a54d8245800305d07d209a6ebc7",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
