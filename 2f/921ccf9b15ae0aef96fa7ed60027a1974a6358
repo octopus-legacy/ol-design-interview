@@ -1,0 +1,76 @@
+docs/STAGE-2-BUILD.md
+  s_0ec9b2e556e734::t_104d99e19aae88 61,64-65,70,169-175
+  s_0ec9b2e556e734::t_5dfbe397df0d4a 26,178
+README.md
+  s_0ec9b2e556e734::t_104d99e19aae88 43-45,48-51,67-69,82-83,153-156,161-162,205
+  s_0ec9b2e556e734::t_ede8048a8d1156 206-207
+backend/pyproject.toml
+  s_0ec9b2e556e734::t_1efc17f988275a 7-8
+  s_0ec9b2e556e734::t_316155ae83b144 9
+CLAUDE.md
+  s_0ec9b2e556e734::t_104d99e19aae88 33-35,39-40,83,98-109,167-169,195-198
+frontend/scripts/tokens-json.test.ts
+  s_0ec9b2e556e734::t_9c55a31418a351 645-652,718-722,976-982
+  s_0ec9b2e556e734::t_922c0e190db925 596-644,653-717,723-765,880,900,975,983-1098
+  s_0ec9b2e556e734::t_afb22f17e00875 145-146,1099
+docs/API.md
+  s_0ec9b2e556e734::t_104d99e19aae88 321-322,490,569-571,576,580-582,585-588,590-602
+backend/tests/test_validation.py
+  s_0ec9b2e556e734::t_de92332d264415 91-100
+backend/app/storage.py
+  s_0ec9b2e556e734::t_1efc17f988275a 74-77
+Makefile
+  s_0ec9b2e556e734::t_b6ac547e04f882 82-90,92,95
+  s_0ec9b2e556e734::t_04c8fde7b8efe9 94
+  s_0ec9b2e556e734::t_c6742a0d018bc5 37-41,91
+  s_0ec9b2e556e734::t_3ae4b9c77eb62f 42-44,58,60
+  s_0ec9b2e556e734::t_878621b43b651b 36,57,59,61
+backend/tests/test_storage.py
+  s_0ec9b2e556e734::t_03ce2097d8748a 143-144,147-149
+  s_0ec9b2e556e734::t_d2e6e2bb9f6819 5,7-9,17,20-21,106-142,145-146,150-167
+backend/tests/test_documents.py
+  s_0ec9b2e556e734::t_2a396f893cae66 52-58,643-704,1156-1160,1217
+backend/tests/test_result_script.py
+  s_0ec9b2e556e734::t_e8fb63b31299b7 23-24,43-52,56,314-401
+backend/app/uploads.py
+  s_0ec9b2e556e734::t_598ba46b8baaf2 42-43,108-112,150-151,192-193
+backend/tests/test_makefile.py
+  s_0ec9b2e556e734::t_c0814fc444f343 1-2,5,11,13,16-17,93-94,130,220,225-227,230-248,258-270,273-274,311-316,319-320,323-324,326,329-339,341,344-349
+  s_0ec9b2e556e734::t_c6742a0d018bc5 325,327-328
+  s_0ec9b2e556e734::t_cbdc04f9275b75 6,18,78-92,95-96,101-129,168,172,177,181,186,190,200,205,215,221-222,228-229,249-257,271-272,275-310,317,321-322,340,342-343
+  s_0ec9b2e556e734::t_43123c06dec518 131
+backend/tests/test_app.py
+  s_0ec9b2e556e734::t_c96a0e3bea6570 21-32
+backend/app/main.py
+  s_0ec9b2e556e734::t_1efc17f988275a 22-24
+frontend/scripts/tokens-json.ts
+  s_0ec9b2e556e734::t_9085a732bcbd27 646
+  s_0ec9b2e556e734::t_7341f69fec6c05 26-27,37-39
+  s_0ec9b2e556e734::t_e7cf976cd37516 40-52,98-101,120-133,155-159,163-166,168-171,173,176,180-181,187-197,199-200,209-210,218-243,634-636,639-645,647-666,668,683-702,712-713,718,724-733,744-746,759,761,763,767,779
+  s_0ec9b2e556e734::t_9c55a31418a351 667
+frontend/src/api.test.ts
+  s_0ec9b2e556e734::t_7491e648f2fdef 117-145
+  s_0ec9b2e556e734::t_c4c7eea52bbbad 61-65,67
+backend/app/api.py
+  s_0ec9b2e556e734::t_0f3b58fb323ad2 64-65,120-121
+backend/uv.lock
+  s_0ec9b2e556e734::t_511e882bec01df 242
+docs/STAGE-1-WHITEBOARD.md
+  s_0ec9b2e556e734::t_09260da0cb30e9 60-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2f921ccf9b15ae0aef96fa7ed60027a1974a6358",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
