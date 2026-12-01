@@ -117,18 +117,23 @@ def reset(connection: sqlite3.Connection) -> None:
     with storage.transaction(connection):
         connection.execute("DELETE FROM documents")
         connection.execute("DELETE FROM applications")
-        connection.executemany(
-            "INSERT INTO applications (id, status, surname, details, created_at, updated_at, "
-            "submitted_at, result_due_at, decided_at) VALUES (:id, :status, :surname, "
-            ":details, :created_at, :updated_at, :submitted_at, :result_due_at, :decided_at)",
-            [
-                {**application, "details": json.dumps(application["details"])}
-                for application in APPLICATIONS
-            ],
-        )
-        connection.executemany(
-            "INSERT INTO documents (id, application_id, kind, filename, content_type, "
-            "size_bytes, uploaded_at, settles_at) VALUES (:id, :application_id, :kind, "
-            ":filename, :content_type, :size_bytes, :uploaded_at, :settles_at)",
-            DOCUMENTS,
-        )
+        add_examples(connection)
+
+
+def add_examples(connection: sqlite3.Connection) -> None:
+    """Add the examples to tables that are empty. The caller has a transaction open."""
+    connection.executemany(
+        "INSERT INTO applications (id, status, surname, details, created_at, updated_at, "
+        "submitted_at, result_due_at, decided_at) VALUES (:id, :status, :surname, "
+        ":details, :created_at, :updated_at, :submitted_at, :result_due_at, :decided_at)",
+        [
+            {**application, "details": json.dumps(application["details"])}
+            for application in APPLICATIONS
+        ],
+    )
+    connection.executemany(
+        "INSERT INTO documents (id, application_id, kind, filename, content_type, "
+        "size_bytes, uploaded_at, settles_at) VALUES (:id, :application_id, :kind, "
+        ":filename, :content_type, :size_bytes, :uploaded_at, :settles_at)",
+        DOCUMENTS,
+    )

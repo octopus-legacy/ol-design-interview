@@ -348,6 +348,13 @@ describe("descriptions", () => {
     expect(json.space).toEqual({ "1": { $value: px(4), $type: "dimension" } });
   });
 
+  test("a token that was commented out is not the description of the token below it", () => {
+    const json = build("/* --color-old: #FFFFFF; */\n--color-page: #000000; /* --color-older: #111111; */");
+
+    expect(Object.keys(json.color)).toEqual(["page"]);
+    expect(json.color.page).not.toHaveProperty("$description");
+  });
+
   test("the description of the file is at the top level", () => {
     const json = build(OTHER_CSS, "Where this file came from.");
 
@@ -582,6 +589,31 @@ describe("reading the CSS", () => {
     const css = ".button--primary:hover { color: red; }\n:root { --color-page: #FFFFFF; }";
 
     expect(readCssTokens(css).map((token) => token.name)).toEqual(["color-page"]);
+  });
+
+  test("a semicolon or a brace inside quotes or url() does not end the value", () => {
+    const css = [
+      `--icon-tick: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"); /* A tick */`,
+      "--icon-dot: url(data:image/png;base64,AAAA);",
+      `--quote-open: "{;}";`,
+      "--quote-close: ';\\';';",
+      "--space-1: 0.25rem;",
+    ].join("\n");
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value])).toEqual([
+      ["icon-tick", `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>")`],
+      ["icon-dot", "url(data:image/png;base64,AAAA)"],
+      ["quote-open", `"{;}"`],
+      ["quote-close", "';\\';'"],
+      ["space-1", "0.25rem"],
+    ]);
+    expect(readCssTokens(css)[0]?.description).toBe("A tick");
+  });
+
+  test("a quote with no partner does not take in the tokens after it", () => {
+    const css = `--size-screen: 5";\n--font-family-body: "Figtree", sans-serif;`;
+
+    expect(readCssTokens(css).map((token) => token.name)).toEqual(["size-screen", "font-family-body"]);
   });
 
   test("a name can have letters from any alphabet", () => {

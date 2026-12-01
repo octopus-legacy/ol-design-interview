@@ -120,6 +120,49 @@ def test_generate_replaces_a_file_left_by_an_older_version(
     assert len(client.get("/api/applications").json()["items"]) == 5
 
 
+def test_generate_leaves_nothing_from_an_older_version_behind(tmp_path: Path) -> None:
+    fresh, older = tmp_path / "fresh.db", tmp_path / "older.db"
+    with closing(sqlite3.connect(older)) as connection:
+        connection.execute("CREATE TABLE applications (id TEXT PRIMARY KEY, old_column TEXT)")
+        connection.execute("CREATE TABLE notes (application_id TEXT REFERENCES applications(id))")
+        connection.execute("INSERT INTO applications VALUES ('app_old', 'old')")
+        connection.execute("INSERT INTO notes VALUES ('app_old')")
+        connection.commit()
+
+    run_generate(fresh)
+    run_generate(older)
+
+    assert dump(older) == dump(fresh)
+
+
+def test_generate_keeps_the_file_so_the_api_can_have_it_open(
+    client: TestClient, db_path: Path
+) -> None:
+    """Deleting the file under a request that is using it makes that request fail."""
+    run_generate(db_path)
+    before = db_path.stat().st_ino
+    change_everything(client)
+
+    with closing(sqlite3.connect(db_path)) as reader:
+        # A request that is part of the way through reading.
+        reader.execute("BEGIN")
+        assert reader.execute("SELECT count(*) FROM applications").fetchone() == (6,)
+        reader.execute("COMMIT")
+        run_generate(db_path)
+        # The same connection sees the examples, with nothing to reopen.
+        assert reader.execute("SELECT count(*) FROM applications").fetchone() == (5,)
+
+    assert db_path.stat().st_ino == before
+
+
+def test_generate_replaces_a_file_that_is_not_a_database(client: TestClient, db_path: Path) -> None:
+    db_path.write_bytes(b"This is not a database. " * 100)
+
+    run_generate(db_path)
+
+    assert len(client.get("/api/applications").json()["items"]) == 5
+
+
 def test_reset_puts_the_examples_back_without_a_restart(client: TestClient) -> None:
     with storage.connect() as connection:
         seed.reset(connection)

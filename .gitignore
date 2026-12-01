@@ -14,9 +14,10 @@ dist/
 .vite/
 *.tsbuildinfo
 
-# The database. Made by `make generate` and never committed
-data/*.db
-data/*.db-journal
+# The database, and anything else in data/. Made by `make generate` and never
+# committed. The one file kept is the placeholder that holds the folder
+data/*
+!data/.gitkeep
 
 # Env files
 .env

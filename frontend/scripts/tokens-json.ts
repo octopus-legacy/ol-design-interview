@@ -87,9 +87,16 @@ const COMMENTS = new RegExp(COMMENT.source, "g");
 // a brace or a semicolon, so that a selector such as .button--primary:hover is
 // not read as one. The name is matched loosely, so that an odd name is an error
 // and is not passed over. A comment inside the value is matched whole, so that
-// a semicolon in it does not end the value.
-const TOKEN = /(?<=^|[\s{;])--(?<name>[^\s:;{}()]+)\s*:(?<value>(?:\/\*[\s\S]*?\*\/|[^;{}])*)/;
+// a semicolon in it does not end the value. So is a quoted string, and a url()
+// with no quotes, such as url(data:image/png;base64,AAAA), so that a semicolon
+// or a brace in one does not end the value either. A string cannot run over a
+// line, so a stray quote cannot take in the tokens after it.
+const TOKEN =
+  /(?<=^|[\s{;])--(?<name>[^\s:;{}()]+)\s*:(?<value>(?:\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|url\(\s*[^\s"'()][^)]*\)|[^;{}])*)/;
 const COMMENT_OR_TOKEN = new RegExp(`${COMMENT.source}|${TOKEN.source}`, "g");
+// A comment that starts with a custom property is a token that was commented
+// out. It is code, not words about the token that follows it.
+const COMMENTED_OUT_TOKEN = /^\s*--[^\s:;{}()]+\s*:/;
 // What a name can be made of: letters and numbers from any alphabet, hyphens
 // and underscores. The format does not allow a dot or a brace in a name, and
 // this script does not read a CSS escape, such as \. for a dot.
@@ -101,7 +108,8 @@ const NAME = /^[\p{L}\p{M}\p{N}_-]+$/u;
  * The comment on the same line as a token is its description. If there is none,
  * the comment that ends on the line above is. A comment with a blank line after
  * it is a heading for a section, and is not used. A comment between a value and
- * its semicolon is the description only when the token has no other.
+ * its semicolon is the description only when the token has no other. A token
+ * that was commented out is never a description.
  */
 export function readCssTokens(css: string): CssToken[] {
   const tokens: CssToken[] = [];
@@ -113,7 +121,7 @@ export function readCssTokens(css: string): CssToken[] {
     const { comment, name, value } = match.groups ?? {};
 
     if (comment !== undefined) {
-      const text = onOneLine(comment);
+      const text = COMMENTED_OUT_TOKEN.test(comment) ? "" : onOneLine(comment);
       const lastToken = tokens.at(-1);
       if (lastToken && lastToken.endLine === startLine) {
         if (text) lastToken.description = text;
