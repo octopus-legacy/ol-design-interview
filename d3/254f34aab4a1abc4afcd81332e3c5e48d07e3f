@@ -1,0 +1,63 @@
+README.md
+  s_0ec9b2e556e734::t_36e791d79c1e2e 47
+  s_0ec9b2e556e734::t_4bfdc158390a9e 48-52
+  s_0ec9b2e556e734::t_72f000ca7c1d36 14
+  s_0ec9b2e556e734::t_84f4c0bcbf765d 160-161
+  s_0ec9b2e556e734::t_0b37afcf25c4bf 1-4,6-13,15-46,53-56,58-159,162-207
+  s_0ec9b2e556e734::t_03cb14b0fb2e7a 57
+BRIEF.md
+  s_0ec9b2e556e734::t_39684681f2316a 41-42,44-46
+docs/STAGE-2-BUILD.md
+  s_0ec9b2e556e734::t_c1a954004407ab 11-12
+  s_0ec9b2e556e734::t_dbc3aab4db2483 152-153
+  s_0ec9b2e556e734::t_ce1a8cb9a17d48 161
+  s_0ec9b2e556e734::t_f638a3e57daf86 1-10,13-127,131-142,145-151,154-160,162-203
+  s_0ec9b2e556e734::t_4bde5dddf12dae 128-130
+  s_0ec9b2e556e734::t_2ab82a28847520 143-144
+CLAUDE.md
+  s_0ec9b2e556e734::t_d056e631fe11fc 85-86
+  s_0ec9b2e556e734::t_6e7348b34aa860 28
+  s_0ec9b2e556e734::t_34fd3deeb29d93 59
+  s_0ec9b2e556e734::t_95fd98e7663e36 100-102
+  s_0ec9b2e556e734::t_3e8df105d46c88 109-111
+  s_0ec9b2e556e734::t_b4753e6b4fbf61 29-31
+  s_0ec9b2e556e734::t_df2369d02580f4 134
+  s_0ec9b2e556e734::t_ba60d004d802a4 99
+  s_0ec9b2e556e734::t_1c753a8abdfd01 71-74
+  s_0ec9b2e556e734::t_820463f8b27ef6 1-22,25-27,32-53,55-58,60-70,78-84,87-98,103-108,112-133,135-143,145,148-154
+  s_0ec9b2e556e734::t_52c5d319261ba8 23-24
+  s_0ec9b2e556e734::t_7a64990b5bfd68 54
+  s_0ec9b2e556e734::t_e2645abf9cf619 75-77
+  s_0ec9b2e556e734::t_da876290ec93ec 144,146-147
+docs/STAGE-1-WHITEBOARD.md
+  s_0ec9b2e556e734::t_b967eb5511eff5 40
+  s_0ec9b2e556e734::t_ba67dea1a18e33 16-17
+  s_0ec9b2e556e734::t_3afd8a2a95d037 60-61
+  s_0ec9b2e556e734::t_8f6159300d16d9 52-54
+  s_0ec9b2e556e734::t_b147113036be8b 30-31
+  s_0ec9b2e556e734::t_4ac05d77f01447 63-64
+docs/API.md
+  s_0ec9b2e556e734::t_a7967410d020f4 317
+  s_0ec9b2e556e734::t_f397b15cc39987 460-467
+  s_0ec9b2e556e734::t_f47d69014392ba 457-458
+  s_0ec9b2e556e734::t_611670b4f333db 1-41,44-316,318-396,400-455,459,468-572
+  s_0ec9b2e556e734::t_e80922b41125be 42-43
+  s_0ec9b2e556e734::t_f030402ace6791 397-399
+  s_0ec9b2e556e734::t_781c1491c60661 456
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3254f34aab4a1abc4afcd81332e3c5e48d07e3f",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
