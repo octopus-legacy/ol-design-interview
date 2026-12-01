@@ -1,0 +1,35 @@
+backend/scripts/generate.py
+  s_0ec9b2e556e734::t_a83f9d716faf3a 12,20-31,36-53,57-65
+  s_0ec9b2e556e734::t_0a59e75d43e19e 54-56
+  s_0ec9b2e556e734::t_406a16b39a118c 66-67
+frontend/scripts/tokens-json.ts
+  s_0ec9b2e556e734::t_738860fe2746a4 111-112
+  s_0ec9b2e556e734::t_c57c66e4ba078d 124
+  s_0ec9b2e556e734::t_9409fe6e77589e 90-95,97-99
+frontend/scripts/tokens-json.test.ts
+  s_0ec9b2e556e734::t_6408a49cd868cc 351-357
+  s_0ec9b2e556e734::t_4aec78eeb2657c 594-618
+.gitignore
+  s_0ec9b2e556e734::t_bd75cf5ad7beff 17-20
+backend/tests/test_seed.py
+  s_0ec9b2e556e734::t_6875e78afa3e40 123-163
+  s_0ec9b2e556e734::t_93d7593aa62359 121-122
+backend/app/seed.py
+  s_0ec9b2e556e734::t_e2cedbce4f8258 120-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4aac89186eca70f789fd2ead66c1d5ae4ca123db",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
