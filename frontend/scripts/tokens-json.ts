@@ -82,18 +82,24 @@ export interface CssToken {
 
 // A comment, matched whole, so that a custom property inside one is skipped.
 const COMMENT = /\/\*(?<comment>[\s\S]*?)\*\//;
-const COMMENTS = new RegExp(COMMENT.source, "g");
+// A quoted string, or a url() with no quotes, such as
+// url(data:image/png;base64,AAAA). A string cannot run over a line, so a stray
+// quote cannot take in the tokens after it.
+const STRING_OR_URL = /"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|url\(\s*[^\s"'()][^)]*\)/;
 // A custom property, up to the semicolon that ends it. It must follow a space,
-// a brace or a semicolon, so that a selector such as .button--primary:hover is
-// not read as one. The name is matched loosely, so that an odd name is an error
-// and is not passed over. A comment inside the value is matched whole, so that
-// a semicolon in it does not end the value. So is a quoted string, and a url()
-// with no quotes, such as url(data:image/png;base64,AAAA), so that a semicolon
-// or a brace in one does not end the value either. A string cannot run over a
-// line, so a stray quote cannot take in the tokens after it.
-const TOKEN =
-  /(?<=^|[\s{;])--(?<name>[^\s:;{}()]+)\s*:(?<value>(?:\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|url\(\s*[^\s"'()][^)]*\)|[^;{}])*)/;
+// a brace, a semicolon or the end of a comment, so that a selector such as
+// .button--primary:hover is not read as one. The name is matched loosely, so
+// that an odd name is an error and is not passed over. A comment inside the
+// value is matched whole, so that a semicolon in it does not end the value. So
+// is a quoted string, and a url() with no quotes, so that a semicolon or a
+// brace in one does not end the value either.
+const TOKEN = new RegExp(
+  String.raw`(?<=^|[\s{;]|\*\/)--(?<name>[^\s:;{}()]+)\s*:(?<value>(?:\/\*[\s\S]*?\*\/|${STRING_OR_URL.source}|[^;{}])*)`,
+);
 const COMMENT_OR_TOKEN = new RegExp(`${COMMENT.source}|${TOKEN.source}`, "g");
+// The pieces of a value that are read whole, in the order TOKEN tries them. Text
+// that looks like a comment inside a string or a url() is part of that piece.
+const COMMENT_OR_STRING_OR_URL = new RegExp(`${COMMENT.source}|${STRING_OR_URL.source}`, "g");
 // A comment that starts with a custom property is a token that was commented
 // out. It is code, not words about the token that follows it.
 const COMMENTED_OUT_TOKEN = /^\s*--[^\s:;{}()]+\s*:/;
@@ -106,14 +112,16 @@ const NAME = /^[\p{L}\p{M}\p{N}_-]+$/u;
  * Finds every custom property in the CSS, with the comment that explains it.
  *
  * The comment on the same line as a token is its description. If there is none,
- * the comment that ends on the line above is. A comment with a blank line after
- * it is a heading for a section, and is not used. A comment between a value and
- * its semicolon is the description only when the token has no other. A token
- * that was commented out is never a description.
+ * the comment that ends on the line above is, when nothing but space lies
+ * between the two. A comment with a blank line after it is a heading for a
+ * section, and is not used. Nor is a comment with a selector or a declaration
+ * after it, which is about that and not about the token. A comment between a
+ * value and its semicolon is the description only when the token has no other.
+ * A token that was commented out is never a description.
  */
 export function readCssTokens(css: string): CssToken[] {
   const tokens: CssToken[] = [];
-  let commentAbove: { text: string; endLine: number } | undefined;
+  let commentAbove: { text: string; endLine: number; endIndex: number } | undefined;
 
   for (const match of css.matchAll(COMMENT_OR_TOKEN)) {
     const startLine = lineNumberAt(css, match.index);
@@ -126,7 +134,7 @@ export function readCssTokens(css: string): CssToken[] {
       if (lastToken && lastToken.endLine === startLine) {
         if (text) lastToken.description = text;
       } else {
-        commentAbove = { text, endLine };
+        commentAbove = { text, endLine, endIndex: match.index + match[0].length };
       }
       continue;
     }
@@ -147,9 +155,13 @@ export function readCssTokens(css: string): CssToken[] {
       );
     }
 
-    const token: CssToken = { name, value: onOneLine(value.replace(COMMENTS, " ")), startLine, endLine };
-    const above = commentAbove && startLine - commentAbove.endLine <= 1 ? commentAbove.text : "";
-    const description = above || commentsIn(value);
+    const { kept, comments } = splitComments(value);
+    const token: CssToken = { name, value: kept, startLine, endLine };
+    const isDirectlyAbove =
+      commentAbove !== undefined &&
+      startLine - commentAbove.endLine <= 1 &&
+      css.slice(commentAbove.endIndex, match.index).trim() === "";
+    const description = (isDirectlyAbove && commentAbove?.text) || comments;
     if (description) token.description = description;
     commentAbove = undefined;
     tokens.push(token);
@@ -167,9 +179,19 @@ function onOneLine(text: string): string {
   return text.trim().replace(/\s+/g, " ");
 }
 
-/** The text of the comments inside a value, on one line. */
-function commentsIn(value: string): string {
-  return onOneLine([...value.matchAll(COMMENTS)].map((match) => match.groups?.comment ?? "").join(" "));
+/**
+ * Takes the comments out of a value. Gives what is left, and the text of the
+ * comments, each on one line. Text that only looks like a comment, inside a
+ * quoted string or a url(), stays in the value.
+ */
+function splitComments(value: string): { kept: string; comments: string } {
+  const comments: string[] = [];
+  const kept = value.replace(COMMENT_OR_STRING_OR_URL, (piece: string, comment: string | undefined) => {
+    if (comment === undefined) return piece;
+    comments.push(comment);
+    return " ";
+  });
+  return { kept: onOneLine(kept), comments: onOneLine(comments.join(" ")) };
 }
 
 // Building the JSON.

@@ -26,7 +26,8 @@ EDITABLE_STATUSES = {"draft", "more_info_needed"}
 def create(given: ApplicationInput) -> Application:
     application_id = f"app_{secrets.token_hex(6)}"
     moment = clock.timestamp(clock.now())
-    with storage.connect() as connection:
+    # One transaction, so a reset cannot remove the application before it is read back.
+    with storage.connect() as connection, storage.transaction(connection):
         connection.execute(
             "INSERT INTO applications (id, surname, details, created_at, updated_at) "
             "VALUES (?, ?, ?, ?, ?)",

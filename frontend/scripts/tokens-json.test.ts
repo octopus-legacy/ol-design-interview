@@ -355,6 +355,16 @@ describe("descriptions", () => {
     expect(json.color.page).not.toHaveProperty("$description");
   });
 
+  test("a comment with a selector or a declaration after it is not the description of the token below it", () => {
+    const header = "/*\n  Add your own tokens here.\n*/\n:root { --color-page: #FFFFFF; }";
+    const aboutARule = ".card { color: red; } /* Cards are red */\n:root { --color-page: #FFFFFF; }";
+    const insideTheRule = ":root { /* The page background */\n  --color-page: #FFFFFF;\n}";
+
+    expect(build(header).color.page).not.toHaveProperty("$description");
+    expect(build(aboutARule).color.page).not.toHaveProperty("$description");
+    expect(build(insideTheRule).color.page.$description).toBe("The page background");
+  });
+
   test("the description of the file is at the top level", () => {
     const json = build(OTHER_CSS, "Where this file came from.");
 
@@ -608,6 +618,29 @@ describe("reading the CSS", () => {
       ["space-1", "0.25rem"],
     ]);
     expect(readCssTokens(css)[0]?.description).toBe("A tick");
+  });
+
+  test("text that looks like a comment inside quotes or url() stays in the value", () => {
+    const css = [
+      `--quote-open: "/* not a comment */"; /* A real comment */`,
+      "--icon-dot: url(data:image/svg+xml;utf8,/*dot*/);",
+      `--quote-close: '/* nor this */' /* 2nd */;`,
+    ].join("\n");
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value, token.description])).toEqual([
+      ["quote-open", `"/* not a comment */"`, "A real comment"],
+      ["icon-dot", "url(data:image/svg+xml;utf8,/*dot*/)", undefined],
+      ["quote-close", "'/* nor this */'", "2nd"],
+    ]);
+  });
+
+  test("a token straight after a comment, with no space between the two, is still a token", () => {
+    const css = ":root{/* The page background */--color-page: #FFFFFF;/* Muted */--color-muted: #4D506F}";
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value])).toEqual([
+      ["color-page", "#FFFFFF"],
+      ["color-muted", "#4D506F"],
+    ]);
   });
 
   test("a quote with no partner does not take in the tokens after it", () => {

@@ -90,13 +90,24 @@ def _field_name(item: dict) -> str:
 def _field_message(request: Request, item: dict) -> str:
     # fetch() sends a string body as text/plain unless it is told otherwise, and
     # then the body is not read as JSON at all. The usual message hides that.
-    sent_as_json = "json" in request.headers.get("content-type", "")
-    if item["loc"] == ("body",) and item["type"] != "missing" and not sent_as_json:
+    if item["loc"] == ("body",) and item["type"] != "missing" and not _sent_as_json(request):
         return (
             "The body was not read as JSON, because the request did not have the "
             'header "Content-Type: application/json".'
         )
     return item["msg"]
+
+
+def _sent_as_json(request: Request) -> bool:
+    """Whether the framework read the body as JSON.
+
+    It does so for application/json and for types that end in +json, such as
+    application/problem+json. Any other type is not read as JSON, even one with
+    json in its name, such as text/json.
+    """
+    content_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    main_type, _, subtype = content_type.partition("/")
+    return main_type == "application" and (subtype == "json" or subtype.endswith("+json"))
 
 
 async def _http_error(request: Request, error: HTTPException) -> JSONResponse:

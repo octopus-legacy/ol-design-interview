@@ -5,6 +5,8 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from app import applications
+from app.models import ApplicationInput
 from tests.conftest import FakeClock, start, take_to, url
 
 # Starting and reading
@@ -45,6 +47,22 @@ def test_every_application_gets_its_own_id(client: TestClient) -> None:
     ids = {start(client)["id"] for _ in range(25)}
 
     assert len(ids) == 25
+
+
+def test_an_application_is_started_and_read_back_in_one_transaction(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A reset between the two would answer the start with a 404."""
+
+    def fail(*_: object) -> None:
+        raise RuntimeError("The application could not be read back.")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(applications, "_find", fail)
+        with pytest.raises(RuntimeError):
+            applications.create(ApplicationInput(surname="Arkwright"))
+
+    assert client.get("/api/applications").json() == {"items": []}
 
 
 def test_the_full_lifecycle(client: TestClient, fake_clock: FakeClock) -> None:

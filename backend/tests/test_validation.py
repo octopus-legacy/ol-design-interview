@@ -88,6 +88,30 @@ def test_json_sent_without_the_json_content_type_says_so(client: TestClient) -> 
     assert "Content-Type: application/json" in response.json()["error"]["fields"][0]["message"]
 
 
+def test_a_type_with_json_in_its_name_that_is_not_read_as_json_says_so_too(
+    client: TestClient,
+) -> None:
+    """Only application/json and types that end in +json are read as JSON."""
+    body = '{"surname": "Arkwright"}'
+
+    refused = client.post("/api/applications", content=body, headers={"content-type": "text/json"})
+    assert_validation_error(refused, ["body"])
+    assert "Content-Type: application/json" in refused.json()["error"]["fields"][0]["message"]
+
+    for content_type in ("application/json; charset=utf-8", "Application/Problem+JSON"):
+        accepted = client.post(
+            "/api/applications", content=body, headers={"content-type": content_type}
+        )
+        assert accepted.status_code == 201
+
+    # Read as JSON, so the usual message is the right one.
+    not_an_object = client.post(
+        "/api/applications", content="[]", headers={"content-type": "application/problem+json"}
+    )
+    assert_validation_error(not_an_object, ["body"])
+    assert "Content-Type" not in not_an_object.json()["error"]["fields"][0]["message"]
+
+
 def test_anything_accepted_can_be_read_back_alone_and_in_the_list(client: TestClient) -> None:
     """Nesting is fine up to a point. Wherever that point is, a save must not pass it."""
     accepted = 0
