@@ -46,8 +46,12 @@ three states:
 2. A state where the customer is waiting on us.
 3. A result from the backend that is not a yes.
 
-Two screens is enough. Which step, which wait and which result are your choice, and
-we will ask you why.
+Two screens is enough. One screen can carry two of the states, such as the wait
+and the result. In the prototype your entry step can send the application
+straight away, even if your real flow has more steps first. Say that it is a
+shortcut. The backend needs a surname to send.
+
+Which step, which wait and which result are your choice, and we will ask you why.
 
 Draw the slice as rough wireframes before the session ends. Rough is fine. They
 are what you will build from.
@@ -77,13 +81,16 @@ wireframes. That record is yours, and it is what you will brief from.
 ## Practicalities
 
 **Ask us anything.** Treat us as the product team you would be working with,
-because that is roughly the conversation this is. Some things we will not know, and
-we will say so.
+because that is roughly the conversation this is. Some things we have not
+decided. For those we will ask what you would assume, and we will work with your
+answer.
 
 A few things worth saying plainly:
 
-- Everything about the scenario is invented. Keep your questions to the scenario
-  and we will answer those as fully as we can.
+- Everything about the scenario is invented. Keep your questions to the scenario.
+  We have answers to some. For the rest we will say we have not decided, and ask
+  what you would assume. That is not a brush-off. Your assumption is then yours
+  to design on.
 - Accessibility is a requirement in the brief. It belongs in this session, not only
   in the build.
 - "I don't know" and "I would need to check" are good answers where they are the

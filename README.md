@@ -53,6 +53,11 @@ Open <http://localhost:5173>. You should see the starter page, and it should say
 
 > The API is connected. It found 5 applications.
 
+**To stop `make dev`,** press Ctrl-C. `make` then prints a line like
+`make: *** [dev] Error 1`. That is `make` saying the command was stopped, not
+that anything is broken. A few `INFO` lines from the API can follow as it shuts
+down, even after your prompt is back.
+
 **If a port is already taken,** `make dev` stops before it starts anything and
 names the port, for example `Port 8000 is taken.` Something else on your machine
 has that port. Stop that, or run on two other ports:
@@ -85,6 +90,10 @@ tool. Please do not design or build the flow or its components in advance.
 ---
 
 ## On the day
+
+The interview is in person, in one room. We provide a whiteboard, pens and paper.
+Bring your laptop, its charger and any display adaptor. In Stage 2 your laptop
+goes on a room screen, and there is guest wifi.
 
 | | | |
 |---|---|---|
@@ -144,6 +153,9 @@ and shape.
   tool can import, the Design Tokens Community Group format. Sizes are in pixels,
   at 16 pixels to 1rem, and each font family is one font name. Design tools
   differ in how much of the format they read, so check what yours imports.
+- **A design tool may not make a variable from every token.** The card shadow,
+  the font weights and the line heights are the likely ones to be missing, or to
+  come in as plain numbers. Making those by hand is fine.
 - **`tokens.json` is generated from `tokens.css`,** so it does not include your
   own tokens. To give your design tool those too, run this in `frontend/`:
 
@@ -151,9 +163,19 @@ and shape.
   bun run tokens:json src/styles/tokens.candidate.css src/styles/tokens.candidate.json
   ```
 
+  On the untouched starter, `tokens.candidate.css` has no tokens yet. The command
+  then writes no file. It prints
+  `No tokens found in src/styles/tokens.candidate.css.` and bun adds
+  `error: script "tokens:json" exited with code 1`. That is expected. Add a token
+  and run it again.
+
   A token that points at another with `var()`, or holds a time such as `150ms`,
   is kept as text with no type. The command names any it kept that way, and a
   design tool may skip them.
+- **Your own tokens can start on either side.** Write them in
+  `tokens.candidate.css` and export them with that command. Or make the variable
+  in your design tool and type the same name into `tokens.candidate.css`. What
+  matters is that the names match.
 - **The starter uses plain CSS variables.** There is no CSS framework and no
   component library, on purpose.
 - **The starter page is optional.** Delete it and work your own way if you

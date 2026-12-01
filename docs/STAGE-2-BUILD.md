@@ -8,8 +8,8 @@
 # Stage 2: building the slice
 
 **55 minutes, including the conversation at the end.** Your machine, your design
-tool, your editor and your coding agent, whichever you actually use. Screen
-shared, talking as you go.
+tool, your editor and your coding agent, whichever you actually use. Your laptop
+on the room screen, talking as you go.
 
 This is not a test of whether you can finish a flow in an hour. It is about how
 you build: how you cut the work up, how the design and the code stay in step, and
@@ -49,6 +49,10 @@ a text field with its error state, and a status message. Each one is:
 - shown with its states
 - built on the tokens
 
+Shown with its states means the states are laid out in your design file and can
+be reached in code. Built on the tokens means the same on both sides: colours,
+text sizes and spacing come from a variable, not a typed value.
+
 That is all we mean by a design system here.
 
 The tokens are a starting set and do not cover everything. Anything your slice
@@ -69,6 +73,9 @@ one side, we will ask to see the other.
 Work in iterations. Each iteration ends with something that works and adds to the
 system. Something that works can be in the design tool or in code.
 
+Keep each one small: one component, one screen or one state. Not the whole slice
+in one step. About three fit in the build.
+
 At each boundary we will ask what the iteration added.
 
 ### The three states
@@ -79,7 +86,7 @@ You chose your slice in Stage 1 to cover three states:
 2. A state where the customer is waiting on us.
 3. A result from the backend that is not a yes.
 
-Two screens is enough.
+Two screens is enough. One screen can carry two of the states.
 
 The backend's messages are written for a developer. The words a customer reads
 are yours to write.
@@ -93,7 +100,9 @@ are yours to write.
 | `frontend/src/styles/tokens.css` | The design tokens. Not to be edited |
 | `frontend/src/styles/tokens.candidate.css` | Your own tokens. It loads after `tokens.css` |
 | `frontend/src/styles/tokens.json` | The same tokens, in a form a design tool can import |
+| `frontend/src/styles/base.css` | A small reset. Yours to change |
 | `frontend/src/App.tsx` | The starter page. Delete it and work your own way if you prefer |
+| `frontend/index.html` | Holds the page title. Yours to change |
 | `sample-documents/` | Three files to upload, one for each result |
 | `CLAUDE.md` | Written for your agent. Pointing it here is a reasonable first move |
 
@@ -120,12 +129,12 @@ while you show us.
 
 **The surname decides the result of a submitted application.**
 
-| Surname       | After you submit                                               |
-| ------------- | -------------------------------------------------------------- |
-| `pass`        | Approved, 6 seconds later                                      |
-| `fail`        | Declined, 6 seconds later                                      |
-| `info`        | More information needed, 6 seconds later                       |
-| Anything else | Stays in review for ever, until you deliver a result yourself  |
+| Surname       | After you submit                                                                       |
+| ------------- | -------------------------------------------------------------------------------------- |
+| `pass`        | Approved, 6 seconds later                                                              |
+| `fail`        | Declined, 6 seconds later. It is final and nothing can change afterwards               |
+| `info`        | More information needed, 6 seconds later. A new document and another submit can follow |
+| Anything else | Stays in review for ever, until you deliver a result yourself                          |
 
 Capitals and the spaces around the surname make no difference. While an
 application is in review its checks settle one after another. For `pass`, `fail`
