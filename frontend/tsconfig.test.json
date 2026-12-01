@@ -1,0 +1,11 @@
+{
+  // Checks the tests in src on their own. They test browser code and run in Bun, so they get the browser's types and Bun's. tsconfig.json checks the browser code itself, without Bun's types.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "bun"]
+  },
+  // vite.config.ts is listed so this check always has a file to read, even when src has no tests. With no file at all, tsc stops with an error.
+  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "vite.config.ts"],
+  // tsconfig.json leaves the tests out, and this file would take that from it. An empty list puts them back.
+  "exclude": []
+}

@@ -1,0 +1,9 @@
+{
+  // Checks vite.config.ts and the scripts folder on their own, so Node's and Bun's types stay out of the browser code in src.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node", "bun"]
+  },
+  "include": ["vite.config.ts", "scripts"]
+}
