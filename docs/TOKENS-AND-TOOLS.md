@@ -38,7 +38,10 @@ DOCUMENT_DELAY_SECONDS=30 make dev
 ```
 
 Every upload then takes 30 seconds to settle, not 4.
-[`API.md`](API.md#how-results-are-decided) has the rules that decide each result.
+
+[`STAGE-2-BUILD.md`](STAGE-2-BUILD.md#how-to-reach-each-state) has two tables:
+what each surname gives after a submit, and what each sample file gives after an
+upload. [`API.md`](API.md#how-results-are-decided) has those rules in full.
 
 ## Running it
 
@@ -70,10 +73,16 @@ Node 22, or any newer Node. `node --version` says which you have.
 
 | | |
 |---|---|
+| [`docs/API.md`](API.md) | Every endpoint, every shape and the rules. A lookup, not a read |
 | `frontend/src/api.ts`, `frontend/src/types.ts` | A typed client for every endpoint |
-| `frontend/src/styles/` | The tokens, your own tokens and a small reset, `base.css`. The reset is yours to change |
+| `frontend/src/styles/tokens.css` | The design tokens. Not to be edited |
+| `frontend/src/styles/tokens.candidate.css` | Your own tokens. It loads after `tokens.css` |
+| `frontend/src/styles/tokens.json` | The same tokens, in a form a design tool can import |
+| `frontend/src/styles/base.css` | A small reset. Yours to change |
 | `frontend/src/App.tsx` | The starter page. Delete it and work your own way if you prefer |
 | `frontend/index.html` | Holds the page title. Yours to change |
+| [`sample-documents/`](../sample-documents/README.md) | Three files to upload, one for each result |
+| [`CLAUDE.md`](../CLAUDE.md) | Repo context written for a coding agent. Point yours at it |
 
 The starter uses plain CSS variables. There is no CSS framework and no component
 library, on purpose. Any library is allowed. The components are still yours to
