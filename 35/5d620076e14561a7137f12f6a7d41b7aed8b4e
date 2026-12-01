@@ -1,0 +1,30 @@
+backend/tests/test_storage.py
+  s_0ec9b2e556e734::t_9427e049db22d1 88-98
+backend/scripts/generate.py
+  s_0ec9b2e556e734::t_3d37a84e826545 23-27,29-31
+backend/app/storage.py
+  s_0ec9b2e556e734::t_51c11eeacbbf3b 91-94
+frontend/scripts/tokens-json.ts
+  s_0ec9b2e556e734::t_9ec6ca955e33cf 99-103,106
+backend/tests/test_seed.py
+  s_0ec9b2e556e734::t_c389413e2e1b22 8
+  s_0ec9b2e556e734::t_626c289ca6ab68 167-183
+frontend/scripts/tokens-json.test.ts
+  s_0ec9b2e556e734::t_b0802b2f4d1d7d 637-659
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "355d620076e14561a7137f12f6a7d41b7aed8b4e",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
