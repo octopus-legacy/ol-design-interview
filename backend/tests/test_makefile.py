@@ -144,7 +144,7 @@ def test_setup_stops_with_one_line_when_uv_or_bun_is_missing(
     result = run_make(tools, "setup")
 
     assert result.returncode != 0
-    assert "Install uv and bun first. See \"Get it running\" in the README." in result.stderr
+    assert 'Install uv and bun first. See "Get it running" in the README.' in result.stderr
     assert "command not found" not in result.stderr
     # It stopped before it tried to install anything.
     assert result.stdout == ""
