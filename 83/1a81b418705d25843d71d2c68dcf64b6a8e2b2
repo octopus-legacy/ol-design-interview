@@ -1,0 +1,77 @@
+backend/app/seed.py
+  s_0ec9b2e556e734::t_453e36360ac59c 3-4,6-11,23,27-28,30-33,35-36,39-41,44-46,48-49,52-54,56-83,88-90,104,109-110,121-123
+backend/tests/test_sample_documents.py
+  s_0ec9b2e556e734::t_610d5ae7f11794 11,68-93
+  s_0ec9b2e556e734::t_95539d8cf47f32 94-95
+backend/tests/conftest.py
+  s_0ec9b2e556e734::t_1d529ef55d60af 28,39-40,42,50-53,73-133
+backend/tests/test_result_script.py
+  s_0ec9b2e556e734::t_feab294a42d703 1-9,11-20,22-23,27,29-33,46-252,303
+  s_0ec9b2e556e734::t_3245d8e2e57e4f 10,21,24-26,28,34-45,253-302
+Makefile
+  s_0ec9b2e556e734::t_84883a02cbfade 13,49-53
+  s_0ec9b2e556e734::t_5732c85f282b05 54
+backend/tests/test_dev_routes.py
+  s_0ec9b2e556e734::t_23c4ba0a3c2c48 72-75
+  s_0ec9b2e556e734::t_d677d8b00aef8e 18,192,213-214
+  s_0ec9b2e556e734::t_230c548d303ad6 1-17,19-71,76-191,193-212,215-449
+backend/app/documents.py
+  s_0ec9b2e556e734::t_f23f39156231cc 17,59-60,73,102-111
+backend/tests/test_results.py
+  s_0ec9b2e556e734::t_b656d667fb2350 1-263,265-266,268-427,431-913
+  s_0ec9b2e556e734::t_23c4ba0a3c2c48 428-430
+  s_0ec9b2e556e734::t_da9d607e5df764 264,267
+backend/app/storage.py
+  s_0ec9b2e556e734::t_a791950a51ba66 22-40
+backend/tests/test_submit.py
+  s_0ec9b2e556e734::t_88cdb4617b2511 1-202
+backend/scripts/result.py
+  s_0ec9b2e556e734::t_096ca953158af7 1-33,37-61
+  s_0ec9b2e556e734::t_22025e62550143 34-36
+backend/tests/test_seed.py
+  s_0ec9b2e556e734::t_23c4ba0a3c2c48 66-72,386-388
+  s_0ec9b2e556e734::t_5e2279b1f3c79a 393-394,398-409,411-417
+  s_0ec9b2e556e734::t_c200ca5f60c42f 5,14,18,21-27,48-61,65,73,88,90-92,94-97,120,136,138-140,142-153,156,171-226,228-286,288-327,331-355,359,361-362,366,368,372-373,375-383,385,389-390,395-396,410,418-436,438,440-465,467-474
+  s_0ec9b2e556e734::t_0b505363cae314 141,154-155,358,360,363-365,369,437,439
+backend/app/clock.py
+  s_0ec9b2e556e734::t_aeacb6691f7589 9-11,26-42
+backend/app/api.py
+  s_0ec9b2e556e734::t_ada7d8319bdc3e 9-17,35,164-191
+  s_0ec9b2e556e734::t_0084545b362d62 32,136-149,152,158-163
+  s_0ec9b2e556e734::t_7508aabfa4a28a 150-151,153-157
+backend/app/review.py
+  s_0ec9b2e556e734::t_63e62bccc41605 1-132
+backend/app/models.py
+  s_0ec9b2e556e734::t_7508aabfa4a28a 117,119
+  s_0ec9b2e556e734::t_a791950a51ba66 6,12-13,71-116,118,120-122,130-136
+  s_0ec9b2e556e734::t_ada7d8319bdc3e 146-153
+backend/tests/test_applications.py
+  s_0ec9b2e556e734::t_b8151b57a645d2 61,67
+  s_0ec9b2e556e734::t_6a407543daeba6 79,81,83,87,89,98,105,111,113,115,121,123
+  s_0ec9b2e556e734::t_8577491f5fa982 8,270,272,283,286-288,298,301
+backend/tests/test_documents.py
+  s_0ec9b2e556e734::t_8577491f5fa982 25-33,829-831,840,844-845,847,856,861,863-864
+backend/tests/test_errors.py
+  s_0ec9b2e556e734::t_0b505363cae314 64-65
+backend/app/applications.py
+  s_0ec9b2e556e734::t_0084545b362d62 1-4,7,17,19,41,90-99,101-153,185,206-208
+  s_0ec9b2e556e734::t_22025e62550143 5-6
+  s_0ec9b2e556e734::t_e4ad0829e0e20d 100,184
+  s_0ec9b2e556e734::t_5d32764294fc39 154-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "831a81b418705d25843d71d2c68dcf64b6a8e2b2",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
