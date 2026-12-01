@@ -1,0 +1,87 @@
+backend/app/seed.py
+  s_0ec9b2e556e734::t_96415c4b9e53c9 7-8,53,83-109,111,113,123-127
+  s_0ec9b2e556e734::t_16bab7f907e0fc 128
+backend/app/applications.py
+  s_0ec9b2e556e734::t_19535cfdd5296e 1,8,11,13-14,39,51,65-100,121,124,130
+backend/tests/test_validation.py
+  s_0ec9b2e556e734::t_5d4cb0ac834578 8
+  s_0ec9b2e556e734::t_9d3ce81055a9e3 7
+backend/pyproject.toml
+  s_0ec9b2e556e734::t_3a9b89b4709ffc 10
+backend/app/uploads.py
+  s_0ec9b2e556e734::t_7db4d21a20b239 1-15,17,19-21,27-47,49-55,57-59,61,63-64,71,83,87,97,108,112-113,115-120,122-132,135-141,143,151-152,154-155,157-158,160-161,163-166,168-183,185-187,191
+  s_0ec9b2e556e734::t_a6c6bed86319cb 72-73,90-91
+  s_0ec9b2e556e734::t_2d2e69315d0c20 98-103
+  s_0ec9b2e556e734::t_8bda52c10a221d 16,65-70
+  s_0ec9b2e556e734::t_3100175fcf757e 18,48,62,82,84-86,93-96,104-105,107,109-111,121,142,144-149,153,156,159,162,167,184
+  s_0ec9b2e556e734::t_2ef4c6b09b0859 22-26,56,60,74-81,88-89,92,106,114,133-134,150,188-190,192-194
+backend/app/documents.py
+  s_0ec9b2e556e734::t_05982d0fd28136 8-10,59
+  s_0ec9b2e556e734::t_523ba33257f76a 18,41,45,105-113,118-124,131-132,134
+  s_0ec9b2e556e734::t_3100175fcf757e 1-7,11-17,19-40,42-44,46-58,60-104,114-117,125-130,133,135-140
+backend/tests/test_documents.py
+  s_0ec9b2e556e734::t_6bcecc8015e0f1 1-4
+  s_0ec9b2e556e734::t_d710d1818c42e6 640-642
+  s_0ec9b2e556e734::t_78f1fd7a21460b 535-557
+  s_0ec9b2e556e734::t_1130cef9e800c4 1017-1040
+  s_0ec9b2e556e734::t_d3bc2d5fb4aec6 14,917-918,921-932,935,938,943-945,947-948,951,956,958,960-962,965
+  s_0ec9b2e556e734::t_3f570bdd3c2e7c 745-747
+  s_0ec9b2e556e734::t_2deffd180b346e 5-7,15-17,19-21,25-446,448,450-474,493-534,558-634,672-744,748-888,1057-1104
+  s_0ec9b2e556e734::t_2c2417fb7cf068 8-13,18,22,24,889-916,919-920,933-934,936-937,939-942,946,949-950,952-955,957,959,963-964,966-1014
+  s_0ec9b2e556e734::t_eea730415cac25 23,1015-1016,1041-1056
+  s_0ec9b2e556e734::t_5a7ec24ee16182 447,449
+  s_0ec9b2e556e734::t_92c016b5e6bc0d 475-492
+  s_0ec9b2e556e734::t_86c60a1400bab8 635-639,643-671
+backend/tests/test_applications.py
+  s_0ec9b2e556e734::t_a7b9017fc28b73 10
+backend/tests/test_errors.py
+  s_0ec9b2e556e734::t_5a7ec24ee16182 63
+  s_0ec9b2e556e734::t_a5082a3bf8d7db 5-6,51-62,64-68,75-79,86-102
+sample-documents/README.md
+  s_0ec9b2e556e734::t_8e1db3f7bffd3f 1-21
+backend/app/api.py
+  s_0ec9b2e556e734::t_68924d0cec2c40 120-121
+  s_0ec9b2e556e734::t_87fbd0ec4226b8 47-48
+  s_0ec9b2e556e734::t_19535cfdd5296e 5,9-10,14-21,24,27-46,49-61,69,86,94-119,122-126
+  s_0ec9b2e556e734::t_b35ee45066a11f 7
+  s_0ec9b2e556e734::t_2c40e1874822ac 8
+backend/scripts/make_sample_documents.py
+  s_0ec9b2e556e734::t_889bfe8aef484d 52-53
+  s_0ec9b2e556e734::t_faec7aabe8ad12 1-51,54-60
+backend/tests/test_sample_documents.py
+  s_0ec9b2e556e734::t_a744ff5fb4a053 1,13,16,21,28-30,34-35,38-46,49-55,57-60,63,69
+  s_0ec9b2e556e734::t_059319a5e6450f 2-12,14-15,22-27,31-33,36-37,47-48,56,61-62,64-68,70-71
+  s_0ec9b2e556e734::t_f399bb69072471 17-20
+backend/tests/test_seed.py
+  s_0ec9b2e556e734::t_fc814d6f4a70ef 15,18,59-73,77-78,101-102,133-191
+  s_0ec9b2e556e734::t_c2ed890505ee9a 192-193
+backend/app/models.py
+  s_0ec9b2e556e734::t_4ee9171e088e83 46-68,75-76
+backend/app/storage.py
+  s_0ec9b2e556e734::t_4ee9171e088e83 32-44
+backend/tests/conftest.py
+  s_0ec9b2e556e734::t_a7b9017fc28b73 1,5-6,26-31,56-74
+  s_0ec9b2e556e734::t_5d4cb0ac834578 12,75-88
+backend/app/errors.py
+  s_0ec9b2e556e734::t_c57707fa60ff23 18,26-28,33-43,50,67,75,118-156
+backend/app/main.py
+  s_0ec9b2e556e734::t_e4f3df806e3b42 24-26,28-29
+backend/uv.lock
+  s_0ec9b2e556e734::t_9f0448c1dd0f0d 229,244,443-451
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c211c909c1eb0a5c628af5f161f780ab608ced5",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
