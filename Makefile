@@ -18,7 +18,7 @@ help: ## Show this help
 
 setup: ## Install backend and frontend dependencies
 	@command -v uv >/dev/null 2>&1 && command -v bun >/dev/null 2>&1 \
-		|| { echo "Install uv and bun first. See Requirements in the README." >&2; exit 1; }
+		|| { echo 'Install uv and bun first. See "Get it running" in the README.' >&2; exit 1; }
 	cd backend && uv sync
 	cd frontend && bun install
 	@echo ""
