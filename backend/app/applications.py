@@ -38,7 +38,9 @@ def create(given: ApplicationInput) -> Application:
 
 def list_all() -> list[Application]:
     """Every application, newest first."""
-    with storage.connect() as connection:
+    # One transaction, so a reset cannot land between reading the applications and
+    # reading their documents. The answer is all from before it or all from after.
+    with storage.connect() as connection, storage.transaction(connection):
         _deliver_due_results(connection)
         # rowid settles the order of applications started in the same millisecond.
         rows = connection.execute(
@@ -48,7 +50,8 @@ def list_all() -> list[Application]:
 
 
 def get(application_id: str) -> Application:
-    with storage.connect() as connection:
+    # One transaction, for the same reason as in list_all.
+    with storage.connect() as connection, storage.transaction(connection):
         return _find(connection, application_id)
 
 

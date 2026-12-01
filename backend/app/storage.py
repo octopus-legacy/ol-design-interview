@@ -87,6 +87,7 @@ def transaction(connection: sqlite3.Connection) -> Iterator[None]:
 
     IMMEDIATE takes the write lock at the start. A request that reads a row and
     then writes it back cannot have another request change the row in between.
+    A request that reads from two tables sees both as they were at one moment.
     """
     connection.execute("BEGIN IMMEDIATE")
     try:

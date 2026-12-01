@@ -38,10 +38,37 @@ reset: generate ## The same as generate
 # the app would have no API to call, or the API no app. Each server runs in a
 # shell of its own. When a server exits, its shell says so and signals the shell
 # that started both. In the recipe, $$$$ is the process id of that outer shell.
-# The outer shell, on that signal or on Ctrl-C, stops everything in its process
-# group with kill 0. On Ctrl-C that reaches the two inner shells before either
-# server has gone, so neither says that one stopped. It works this way, and not
-# with wait -n, because the bash that macOS ships is 3.2, which has no wait -n.
+# The outer shell then stops the two servers and everything they started, and
+# nothing else. It does the same on Ctrl-C, when the terminal closes and when
+# make is told to stop.
+#
+# make dev is not always started from a terminal. Started by a script, an editor
+# or a coding agent, it can share its process group with that program and with
+# whatever else the program started. So the servers get a process group of their
+# own, and only that group is ever signalled. While set -m is on, bash starts a
+# background command in a new group. The id of the group is the process id of
+# the command, which is $$! in the recipe, and a minus sign before the id tells
+# kill to signal the whole group. set +m turns it off again, because while it is
+# on bash prints a line of its own when a background command ends.
+#
+# Now and then, as it starts the group, the bash that macOS ships prints "child
+# setpgid (...): Operation not permitted", though the group is made all the
+# same. The braces keep that line off the screen. Inside them, anything the
+# shell itself prints as an error goes nowhere, and 3 stands for the place that
+# errors normally go. The group takes that place back as it starts, so
+# everything the servers print is still shown.
+#
+# The group is sent INT, which is what Ctrl-C in a terminal sends, and then TERM
+# for anything that takes no notice of INT. The TERM stops the two inner shells
+# before either server has gone, so neither says that one stopped.
+#
+# The servers are given nothing to read. A terminal stops a group in the
+# background as soon as anything in it reads from the terminal, and the app's
+# dev server reads its keyboard shortcuts from one. So those shortcuts are off
+# under make dev. make dev-web has them.
+#
+# It works this way, and not with wait -n or setsid, because macOS ships bash
+# 3.2, which has no wait -n, and ships no setsid.
 dev: ## Run the API (API_PORT, default 8000) and the app (WEB_PORT, default 5173) together
 	@taken=""; \
 	for port in $(API_PORT) $(WEB_PORT); do \
@@ -54,11 +81,17 @@ dev: ## Run the API (API_PORT, default 8000) and the app (WEB_PORT, default 5173
 		echo "Something else on this machine is using a port that make dev needs. Stop that, or run on two other ports, for example: make dev API_PORT=8101 WEB_PORT=5181" >&2; \
 		exit 1; \
 	fi
-	@trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM; \
-	( cd backend && uv run uvicorn app.main:app --reload --port $(API_PORT); \
-	  echo "The API has stopped, so make dev is stopping the app too." >&2; kill $$$$ 2>/dev/null ) & \
-	( cd frontend && bun run dev; \
-	  echo "The app has stopped, so make dev is stopping the API too." >&2; kill $$$$ 2>/dev/null ) & \
+	@set -m; \
+	trap 'trap - EXIT HUP INT QUIT TERM; kill -INT -- -$$! 2>/dev/null; kill -TERM -- -$$! 2>/dev/null; exit 1' EXIT HUP INT QUIT TERM; \
+	{ ( \
+	    ( cd backend && uv run uvicorn app.main:app --reload --port $(API_PORT); \
+	      echo "The API has stopped, so make dev is stopping the app too." >&2; kill $$$$ 2>/dev/null ) & \
+	    ( cd frontend && bun run dev; \
+	      echo "The app has stopped, so make dev is stopping the API too." >&2; kill $$$$ 2>/dev/null ) & \
+	    wait \
+	  ) < /dev/null 2>&3 3>&- & \
+	} 3>&2 2>/dev/null; \
+	set +m; \
 	wait
 
 dev-api: ## Run the API only

@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import sqlite3
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+
 import pytest
 from fastapi.testclient import TestClient
+from httpx import Response
 
-from app import applications
-from app.models import ApplicationInput
-from tests.conftest import FakeClock, start, take_to, url
+from app import applications, documents, seed, storage
+from app.models import ApplicationInput, Document
+from tests.conftest import FakeClock, deliver, start, submit, take_to, url
 
 # Starting and reading
 
@@ -63,6 +68,117 @@ def test_an_application_is_started_and_read_back_in_one_transaction(
             applications.create(ApplicationInput(surname="Arkwright"))
 
     assert client.get("/api/applications").json() == {"items": []}
+
+
+# A reset while the API is running
+#
+# `make reset` runs in a process of its own and can land at any moment. An
+# application is put together in two steps: its own row is read, then its
+# documents. A reset between the two would give an answer that was never true,
+# with the application from before the reset and the documents from after it.
+
+
+def example(status: str) -> dict:
+    """The example application that a reset leaves in this status."""
+    return next(item for item in seed.APPLICATIONS if item["status"] == status)
+
+
+@contextmanager
+def a_reset_tried_in_the_middle(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
+    """Try a reset at the worst moment, part of the way through putting an application together.
+
+    That is after the application's own row has been read and before its
+    documents are. The reset comes from a second connection, as it does from
+    `make reset`. The list says what became of the try. A reset that cannot
+    start at that moment waits for its turn. Here it gives up at once
+    instead, so that no test waits with it.
+    """
+    read_documents = documents.list_for
+    tries: list[str] = []
+
+    def reset_then_read(connection: sqlite3.Connection, application_id: str) -> list[Document]:
+        if not tries:
+            with storage.connect() as second:
+                second.execute("PRAGMA busy_timeout = 0")
+                try:
+                    seed.reset(second)
+                except sqlite3.OperationalError as error:
+                    assert "locked" in str(error)
+                    tries.append("had to wait")
+                else:
+                    tries.append("went through")
+        return read_documents(connection, application_id)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(documents, "list_for", reset_then_read)
+        yield tries
+
+
+def read_one(client: TestClient) -> Response:
+    return client.get(url(example("draft")))
+
+
+def read_the_list(client: TestClient) -> Response:
+    return client.get("/api/applications")
+
+
+def start_one(client: TestClient) -> Response:
+    return client.post("/api/applications", json={"surname": "Arkwright"})
+
+
+def save(client: TestClient) -> Response:
+    return client.patch(url(example("draft")), json={"details": {"first_name": "Tamsin"}})
+
+
+def send(client: TestClient) -> Response:
+    return submit(client, example("draft"))
+
+
+def deliver_a_result(client: TestClient) -> Response:
+    return deliver(client, example("in_review"), "approved")
+
+
+def reset_through_the_api(client: TestClient) -> Response:
+    return client.post("/api/dev/reset")
+
+
+@pytest.mark.parametrize("read", [read_one, read_the_list])
+def test_a_read_never_mixes_what_was_there_before_a_reset_with_what_is_there_after(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, read: Callable[[TestClient], Response]
+) -> None:
+    with storage.connect() as connection:
+        seed.reset(connection)
+    # The example draft is changed in both steps: its own row, and its documents.
+    draft = client.get(url(example("draft"))).json()
+    assert client.patch(url(draft), json={"surname": "Changed"}).status_code == 200
+    [document] = draft["documents"]
+    assert client.delete(f"{url(draft)}/documents/{document['id']}").status_code == 204
+    before = read(client).json()
+
+    with a_reset_tried_in_the_middle(monkeypatch) as tries:
+        during = read(client).json()
+
+    # All of the answer is from before the reset, which had to wait for the read.
+    assert during == before
+    assert tries == ["had to wait"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [read_one, read_the_list, start_one, save, send, deliver_a_result, reset_through_the_api],
+)
+def test_a_reset_has_to_wait_for_any_answer_that_holds_an_application(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, answer: Callable[[TestClient], Response]
+) -> None:
+    """Every route that answers with an application, or with the list, reads in one transaction."""
+    with storage.connect() as connection:
+        seed.reset(connection)
+
+    with a_reset_tried_in_the_middle(monkeypatch) as tries:
+        response = answer(client)
+
+    assert response.status_code in (200, 201, 202)
+    assert tries == ["had to wait"]
 
 
 def test_the_full_lifecycle(client: TestClient, fake_clock: FakeClock) -> None:

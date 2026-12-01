@@ -15,6 +15,9 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: `http://127.0.0.1:${apiPort}`,
+        // Despite its name, this changes only the Host header. The Origin header
+        // goes through as the browser sent it. The API relies on that to refuse a
+        // change sent by a page on another site, so leave Origin as it is.
         changeOrigin: true,
       },
     },

@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import errors
+from app import errors, origins
 from app.api import router
 
 
@@ -27,12 +27,19 @@ def create_app() -> FastAPI:
     errors.register(app)
     app.include_router(router)
 
+    # A request that changes data is refused when it comes from a page that is not
+    # on this machine. CORS does not do that. It only decides who may read an
+    # answer. The app's dev server passes the Origin header on as it is, so a
+    # request that comes through it is covered as well.
+    app.add_middleware(origins.LocalPagesOnly)
+
     # The app's dev server proxies /api, so this only matters when a browser calls
-    # the API directly. Any port on this machine is allowed. It is added last, which
-    # puts it around everything above, so an error response gets the headers too.
+    # the API directly. Any port on this machine is allowed, by the same rule as
+    # above. It is added last, which puts it around everything above, so an error
+    # response gets the headers too.
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+        allow_origin_regex=origins.LOCAL_ORIGIN.pattern,
         allow_methods=["*"],
         allow_headers=["*"],
     )

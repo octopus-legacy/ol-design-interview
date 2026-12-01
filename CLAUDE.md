@@ -56,7 +56,7 @@ backend/app/
   applications.py         starting, saving, submitting and results
   review.py               the surname rule, the checks and the decision
   documents.py            the file name rule
-  uploads.py errors.py clock.py storage.py seed.py
+  uploads.py errors.py origins.py clock.py storage.py seed.py
 backend/scripts/
   generate.py result.py   behind make generate and make result
   make_sample_documents.py   drew the files in sample-documents/. No need to run it
@@ -124,7 +124,8 @@ docs/                     API.md, the two stage documents and assets/ for the lo
 endpoint. The API's own shapes are defined in `backend/app/models.py`.
 
 The app's dev server proxies `/api` to the API, so the app calls `/api/...` on
-its own origin.
+its own origin. A `POST`, `PATCH` or `DELETE` from a page that is not on
+`localhost` or `127.0.0.1` gets `403 origin_not_allowed`.
 
 ## Things that will trip you up
 

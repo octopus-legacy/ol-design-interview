@@ -514,6 +514,7 @@ Every response that is not a success has the same shape:
 | Status | Code                    | When                                                                               |
 | ------ | ----------------------- | ---------------------------------------------------------------------------------- |
 | `400`  | `bad_request`           | The body could not be read at all, for example a JSON body that is not UTF-8 text  |
+| `403`  | `origin_not_allowed`    | A request that changes data, sent by a page that is not on `localhost` or `127.0.0.1` |
 | `404`  | `application_not_found` | No application has this id. A reset removes every application except the examples |
 | `404`  | `document_not_found`    | The application has no document with this id                                       |
 | `404`  | `not_found`             | No route matches, for example a path with a trailing slash                         |
@@ -531,10 +532,18 @@ A `validation_error` has a `fields` list. Each item has a `field` and a
 `surname`, `details`, `outcome`, `file` or `kind`. It is `body` when the problem
 is with the body as a whole, for example JSON with a mistake in it.
 
-The errors listed under each endpoint above are the ones that belong to it. Four
+The errors listed under each endpoint above are the ones that belong to it. Five
 are left out there, because they are not tied to one endpoint: `400 bad_request`,
-`404 not_found`, `405 method_not_allowed` and `500 internal_error`. Any route
-that takes a body can answer with a `400 bad_request`.
+`403 origin_not_allowed`, `404 not_found`, `405 method_not_allowed` and
+`500 internal_error`. Any route that takes a body can answer with a
+`400 bad_request`.
+
+Only a page on `localhost` or `127.0.0.1` can change data. A browser says which
+page sent a request in the `Origin` header. A `POST`, `PATCH` or `DELETE` whose
+`Origin` is anywhere else gets a `403 origin_not_allowed`, whether it is sent to
+the API or to the app's dev server. A request with no `Origin` header is
+accepted, so `curl` works as it is. Reading is never refused this way. The app
+does not meet this error while it is open on `localhost` or `127.0.0.1`.
 
 One answer is outside this shape. A page that is not on `localhost` or
 `127.0.0.1` cannot call the API directly. The browser's preflight request from

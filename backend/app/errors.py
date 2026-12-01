@@ -50,13 +50,18 @@ def register(app: FastAPI) -> None:
     app.add_middleware(UnexpectedErrors)
 
 
-def _response(
+def response(
     status_code: int,
     code: str,
     message: str,
     fields: list[FieldError] | None = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
+    """An error response in the usual shape.
+
+    This is for code that cannot raise an ApiError. A middleware is one, because
+    it runs outside the handlers that catch an ApiError.
+    """
     body = ErrorResponse(error=ErrorDetail(code=code, message=message, fields=fields))
     return JSONResponse(
         body.model_dump(exclude_none=True), status_code=status_code, headers=headers
@@ -64,7 +69,7 @@ def _response(
 
 
 async def _api_error(request: Request, error: ApiError) -> JSONResponse:
-    return _response(error.status_code, error.code, error.message, error.fields)
+    return response(error.status_code, error.code, error.message, error.fields)
 
 
 async def _validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
@@ -123,7 +128,7 @@ async def _http_error(request: Request, error: HTTPException) -> JSONResponse:
     else:
         message = str(error.detail)
     code = HTTPStatus(error.status_code).phrase.lower().replace(" ", "_")
-    return _response(error.status_code, code, message, headers=error.headers)
+    return response(error.status_code, code, message, headers=error.headers)
 
 
 class UnexpectedErrors:
@@ -157,11 +162,11 @@ class UnexpectedErrors:
         except Exception:
             # Once a response has started there is no way to send a different one.
             if not started:
-                response = _response(
+                answer = response(
                     500,
                     "internal_error",
                     "The API hit an unexpected error. "
                     "The traceback is in the terminal running the API.",
                 )
-                await response(scope, receive, send)
+                await answer(scope, receive, send)
             raise
