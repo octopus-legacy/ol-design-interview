@@ -17,8 +17,12 @@ the components do not.
 
 ## Getting a copy
 
-Use the green *Code* button above, then *Download ZIP*. Or clone it with
-`git clone https://github.com/octopus-legacy/ol-design-interview.git`.
+**Download the ZIP.** Use the green *Code* button above, then *Download ZIP*. Or
+clone it:
+
+```bash
+git clone https://github.com/octopus-legacy/ol-design-interview.git
+```
 
 **You do not need to fork.** This repo is public, so a fork would be public too.
 Your work stays yours, on your own machine or in a private repo of your own.
@@ -29,8 +33,9 @@ Nothing you make needs to come back here.
 The 20 minutes include this page. Nothing else is required reading.
 
 **1. Get it running (about 5 minutes, mostly waiting on installs).** You need
-[uv](https://docs.astral.sh/uv/), [bun](https://bun.sh) and `make` first. The
-commands are written for macOS and Linux.
+[uv](https://docs.astral.sh/uv/) and [bun](https://bun.sh) installed first. You
+also need `make`, which runs the commands. The commands are written for macOS and
+Linux.
 
 ```bash
 make setup
@@ -38,14 +43,23 @@ make generate
 make dev
 ```
 
-Open <http://localhost:5173>. The starter page should say
-`The API is connected. It found 5 applications.` Ctrl-C stops it.
-[`docs/TOKENS-AND-TOOLS.md`](docs/TOKENS-AND-TOOLS.md#running-it) covers what
-`make` prints then, a port that is taken, and Python and Node.
+`make setup` installs the backend's dependencies with uv and the frontend's with
+bun. `make generate` writes five example applications to `data/app.db`.
+`make dev` runs the API on port 8000 and the app on port 5173.
+
+Open <http://localhost:5173>. You should see the starter page, and it should say:
+
+> The API is connected. It found 5 applications.
+
+Ctrl-C stops `make dev`. `make` then prints a line that looks like an error. That
+is expected, and nothing is broken.
+[`docs/TOKENS-AND-TOOLS.md`](docs/TOKENS-AND-TOOLS.md#running-it) covers that
+line, a port that is taken, and Python and Node.
 
 If any of that fails, tell us before the day by replying to the message that sent
-you this repo. That is our bug, not yours. We have not tried the commands on
-Windows, so if that is your machine, tell us the same way.
+you this repo. That is our bug, not yours, and we would rather fix it than spend
+your interview on it. We have not tried the commands on Windows, so if that is
+your machine, tell us the same way.
 
 **2. Read [`BRIEF.md`](BRIEF.md) (about 5 minutes).** The problem, and the one
 question the whole exercise turns on.
@@ -53,6 +67,9 @@ question the whole exercise turns on.
 **3. Skim [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css)
 (about 5 minutes).** The colours, type, space and shape you will build on. Each
 token has a comment saying what it is for.
+
+That is the whole pre-read. Everything else in here is reference you can open
+when you need it.
 
 **Have your tools ready.** Your design tool and your coding agent, set up the way
 you like to work. Fine before the day:
@@ -104,8 +121,10 @@ start from either side. We need to have seen you work on both by about minute 20
 You work in small iterations, and each one ends with something that works.
 
 Running code in the browser is the aim, but we mark how you work, not whether you
-finish. The backend is already built, and there is no need to change it. Simple
-rules decide every result, so you can reach any state on purpose.
+finish.
+
+The backend is already built. Read it if you like. There is no need to change it.
+Simple rules decide every result, so you can reach any state on purpose.
 [`docs/STAGE-2-BUILD.md`](docs/STAGE-2-BUILD.md#how-to-reach-each-state) sets
 them out.
 

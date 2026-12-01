@@ -17,9 +17,10 @@ save time for it. Any screen you sketch during the hour counts as a wireframe of
 the slice if it is in the slice.
 
 You will have read [`BRIEF.md`](../BRIEF.md) beforehand. You do not need to have
-looked at the code. We are not expecting a finished design. We want a flow you
-can defend, rough wireframes of the slice you will build next, and that slice
-written down.
+looked at the code.
+
+We are not expecting a finished design. We want a flow you can defend, rough
+wireframes of the slice you will build next, and that slice written down.
 
 ## What we would like out of the session
 
@@ -36,8 +37,9 @@ what. If you chose to leave something out, say so, because that is a decision to
 ### 2. What happens when it does not go smoothly
 
 The brief says that checks take time and that the answer is not always yes. Show
-us where the customer stands when that happens, and what they can do next. Go
-deep on one or two of these moments. That is worth more than a long list.
+us where the customer stands when that happens, and what they can do next.
+
+Go deep on one or two of these moments. That is worth more than a long list.
 
 ### 3. The slice you will build in Stage 2
 
@@ -54,6 +56,9 @@ straight away, even if your real flow has more steps first. Say that it is a
 shortcut. The backend needs a surname to send.
 
 Which step, which wait and which result are your choice, and we will ask you why.
+
+Draw the slice as rough wireframes before the session ends. Rough is fine. They
+are what you will build from.
 
 ## Keep your own record
 
@@ -82,11 +87,15 @@ break for it.
 
 ## Practicalities
 
-**Ask us anything.** Treat us as the product team you would be working with.
+**Ask us anything.** Treat us as the product team you would be working with,
+because that is roughly the conversation this is.
+
 Everything about the scenario is invented. Keep your questions to the scenario.
 We have answers to some. For the rest we will say we have not decided, and ask
 what you would assume. That is not a brush-off. Your assumption is then yours to
 design on, and we will work with it.
+
+A few things worth saying plainly:
 
 - We will not react much to your answers. That is so every candidate gets the
   same hour. It says nothing about how you are doing.
