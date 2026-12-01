@@ -634,6 +634,29 @@ describe("reading the CSS", () => {
     ]);
   });
 
+  test("text that looks like a comment inside quotes or url() outside a token does not hide the tokens after it", () => {
+    const css = [
+      `.open::before { content: "/*"; background: url(icons/*.svg); }`,
+      ":root { --space-1: 0.25rem; }",
+      `.close::after { content: '*/'; }`,
+      ":root { --space-2: 0.5rem; }",
+    ].join("\n");
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value])).toEqual([
+      ["space-1", "0.25rem"],
+      ["space-2", "0.5rem"],
+    ]);
+  });
+
+  test("url( in capitals is read whole too", () => {
+    const css = "--icon-dot: URL(data:image/png;base64,AAAA);\n--space-1: 0.25rem;";
+
+    expect(readCssTokens(css).map((token) => [token.name, token.value])).toEqual([
+      ["icon-dot", "URL(data:image/png;base64,AAAA)"],
+      ["space-1", "0.25rem"],
+    ]);
+  });
+
   test("a token straight after a comment, with no space between the two, is still a token", () => {
     const css = ":root{/* The page background */--color-page: #FFFFFF;/* Muted */--color-muted: #4D506F}";
 

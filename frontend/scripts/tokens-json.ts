@@ -96,10 +96,14 @@ const STRING_OR_URL = /"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|url\(\s
 const TOKEN = new RegExp(
   String.raw`(?<=^|[\s{;]|\*\/)--(?<name>[^\s:;{}()]+)\s*:(?<value>(?:\/\*[\s\S]*?\*\/|${STRING_OR_URL.source}|[^;{}])*)`,
 );
-const COMMENT_OR_TOKEN = new RegExp(`${COMMENT.source}|${TOKEN.source}`, "g");
+// A string or a url() outside a token is matched whole too, and then passed
+// over. Without that, text that looks like the start of a comment inside one,
+// such as content: "/*", would take in the tokens after it. Capitals make no
+// difference to url(, as in CSS.
+const COMMENT_OR_TOKEN = new RegExp(`${COMMENT.source}|${TOKEN.source}|${STRING_OR_URL.source}`, "gi");
 // The pieces of a value that are read whole, in the order TOKEN tries them. Text
 // that looks like a comment inside a string or a url() is part of that piece.
-const COMMENT_OR_STRING_OR_URL = new RegExp(`${COMMENT.source}|${STRING_OR_URL.source}`, "g");
+const COMMENT_OR_STRING_OR_URL = new RegExp(`${COMMENT.source}|${STRING_OR_URL.source}`, "gi");
 // A comment that starts with a custom property is a token that was commented
 // out. It is code, not words about the token that follows it.
 const COMMENTED_OUT_TOKEN = /^\s*--[^\s:;{}()]+\s*:/;

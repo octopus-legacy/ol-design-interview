@@ -85,3 +85,14 @@ def test_a_transaction_that_fails_changes_nothing() -> None:
             raise RuntimeError("stop half way")
 
         assert connection.execute("SELECT count(*) FROM applications").fetchone()[0] == 0
+
+
+def test_a_transaction_that_sqlite_already_undid_reports_the_first_error() -> None:
+    """After some errors, such as a full disk, SQLite undoes the transaction by itself."""
+    with (
+        storage.connect() as connection,
+        pytest.raises(RuntimeError, match="the error that matters"),
+        storage.transaction(connection),
+    ):
+        connection.execute("ROLLBACK")
+        raise RuntimeError("the error that matters")

@@ -20,12 +20,15 @@ def main() -> None:
     try:
         _replace_everything()
     except sqlite3.DatabaseError as error:
-        # A database that is busy, or a disk that is full, is a problem to report.
-        if isinstance(error, sqlite3.OperationalError):
+        # For a file that is not a database SQLite can read, the error is of this
+        # class itself. An error of a class under it is a problem to report: a
+        # database that is busy, a disk that is full, or an example that cannot be
+        # saved. The file then stays as it was.
+        if type(error) is not sqlite3.DatabaseError:
             raise
-        # Anything else means the file is not a database that SQLite can read, so
-        # the API cannot be using it either. Only then is the file deleted, and
-        # SQLite's journal with it, as that must never outlive its database.
+        # The API cannot be using a file that SQLite cannot read. Only then is the
+        # file deleted, and SQLite's journal with it, as that must never outlive
+        # its database.
         for leftover in (path, Path(f"{path}-journal")):
             leftover.unlink(missing_ok=True)
         _replace_everything()

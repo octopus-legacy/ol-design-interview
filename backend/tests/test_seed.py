@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import runpy
 import sqlite3
 import subprocess
 import sys
@@ -161,6 +162,23 @@ def test_generate_replaces_a_file_that_is_not_a_database(client: TestClient, db_
     run_generate(db_path)
 
     assert len(client.get("/api/applications").json()["items"]) == 5
+
+
+def test_generate_keeps_the_database_when_an_example_cannot_be_saved(
+    client: TestClient, db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only a file that is not a database is deleted. Any other failure changes nothing."""
+    run_generate(db_path)
+    change_everything(client)
+    before = client.get("/api/applications").json()
+    broken = [{**seed.APPLICATIONS[0], "status": "not_a_status"}, *seed.APPLICATIONS[1:]]
+    monkeypatch.setattr(seed, "APPLICATIONS", broken)
+    generate = runpy.run_path(str(BACKEND / "scripts" / "generate.py"))
+
+    with pytest.raises(sqlite3.IntegrityError):
+        generate["main"]()
+
+    assert client.get("/api/applications").json() == before
 
 
 def test_reset_puts_the_examples_back_without_a_restart(client: TestClient) -> None:
