@@ -15,6 +15,10 @@ The backend is finished and should not be changed. The work happens in
 The slice, the customer and what to collect are the candidate's decisions from
 Stage 1. Ask for them before building. Do not invent them.
 
+The words a customer reads are the candidate's too. If a state needs words you
+were not given, write a plain placeholder and list it in your summary. Do not
+write final copy.
+
 ## Commands
 
 ```bash
@@ -81,7 +85,7 @@ frontend/scripts/
   typecheck.test.ts       tests that tsconfig.test.json always finds a file to check
 sample-documents/         clear.png, blurry.png, expired.png and a README
 data/                     app.db, which git ignores. .gitkeep keeps the folder in the repo
-docs/                     API.md, the two stage documents and assets/ for the logo
+docs/                     API.md, TOKENS-AND-TOOLS.md, the two stage documents and assets/ for the logo
 ```
 
 ## Styling
@@ -90,6 +94,8 @@ docs/                     API.md, the two stage documents and assets/ for the lo
   file is not to be edited.
 - New tokens go in `frontend/src/styles/tokens.candidate.css`. It loads after
   `tokens.css`, so it can add to those tokens or replace them.
+- If no token exists for a value you need, say so in your summary. Whether to add
+  one to `tokens.candidate.css` is the candidate's call.
 - `frontend/src/styles/tokens.json` is generated from `tokens.css`, in the Design
   Tokens Community Group format. Do not edit it by hand. `bun run tokens:json`
   writes it again and `bun run tokens:check` says whether the two are in step.
