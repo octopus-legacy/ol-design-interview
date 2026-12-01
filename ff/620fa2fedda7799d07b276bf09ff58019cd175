@@ -1,0 +1,72 @@
+CLAUDE.md
+  s_0ec9b2e556e734::t_27c3b6f02e8808 59
+  s_0ec9b2e556e734::t_b393b1705640c1 127-128
+docs/API.md
+  s_0ec9b2e556e734::t_9ae0e7f33eb006 535,537-546
+  s_0ec9b2e556e734::t_127ebc8beba62d 517
+backend/tests/test_makefile.py
+  s_0ec9b2e556e734::t_d7dbe1a36cd08d 54-56
+  s_0ec9b2e556e734::t_c1b5e806365d02 345-348
+  s_0ec9b2e556e734::t_15c3d1d66e899d 448-457,517
+  s_0ec9b2e556e734::t_b332b99ddf9eb9 342-344
+  s_0ec9b2e556e734::t_1dad2105053103 349-351
+  s_0ec9b2e556e734::t_bdb065605ee715 445-447
+  s_0ec9b2e556e734::t_1016ca2d730cf9 458-460
+  s_0ec9b2e556e734::t_ca2b47b738f2ed 514-516
+  s_0ec9b2e556e734::t_05728137566503 518-520
+  s_8a76f5ab8ad879::t_5394fed3ee706d 12,230-233,239-241,258-265,267-270,272-273,288-341,352-360,362-370,373-375,378,380,383,387-388,394,398-400,409,415-416,432,437-444,461-484,503-513,521-529
+backend/app/storage.py
+  s_0ec9b2e556e734::t_367382531ec2fb 90
+Makefile
+  s_0ec9b2e556e734::t_ac298ba94491cd 84
+  s_0ec9b2e556e734::t_8c92bca24f030a 41-53,65,67-68
+  s_0ec9b2e556e734::t_70691daad76218 54,60
+  s_0ec9b2e556e734::t_241fa8c5697467 85,94
+  s_0ec9b2e556e734::t_9349cb56f08ebf 86-93
+  s_0ec9b2e556e734::t_8d7c0345afd951 55-59
+  s_0ec9b2e556e734::t_9e23b1a2e6e591 61-64,66,69-71
+backend/app/errors.py
+  s_0ec9b2e556e734::t_042f0d51551c95 60-64
+  s_8a76f5ab8ad879::t_74efa3bf6cce63 53,72,131,165,171
+backend/tests/test_applications.py
+  s_0ec9b2e556e734::t_04e3a65ad0f1ba 5-8,11,13-15
+  s_0ec9b2e556e734::t_4b32e9ce1c2a0d 73-183
+backend/app/main.py
+  s_0ec9b2e556e734::t_27b7958a17a5d6 31-33
+  s_0ec9b2e556e734::t_e092730dafed37 30
+  s_0ec9b2e556e734::t_88fd37d9339dea 34-35
+  s_8a76f5ab8ad879::t_ba83cb3f529b67 8,37-39,42
+backend/app/applications.py
+  s_0ec9b2e556e734::t_01d217757708cc 41-43,53-54
+backend/app/origins.py
+  s_0ec9b2e556e734::t_4da0ce0c7fd350 8-10
+  s_0ec9b2e556e734::t_23c9d89164c885 1-7,11-52
+frontend/vite.config.ts
+  s_0ec9b2e556e734::t_5fbc9fb8dc3637 18-20
+backend/tests/test_origins.py
+  s_0ec9b2e556e734::t_5107a18bf2afa3 1-279
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff620fa2fedda7799d07b276bf09ff58019cd175",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    },
+    "s_8a76f5ab8ad879": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4883d74aa69f7082",
+        "model": "unknown"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
