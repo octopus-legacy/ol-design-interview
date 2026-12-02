@@ -28,13 +28,14 @@ and then we give them an answer.
 
 ## The question
 
-The whole exercise turns on one question:
+The exercise starts from one question:
 
 > **What do we need to collect from a customer to open an account, and what do we
 > need to think about?**
 
 We have not answered it for you. The backend in this repo stores whatever you
-decide to collect. Deciding what that is, and why, is the work.
+decide to collect. Deciding what that is, and why, is the work of Stage 1. Stage 2
+is about how you build it.
 
 ## The two stages
 
@@ -48,7 +49,9 @@ decide to collect. Deciding what that is, and why, is the work.
 
 ## What good looks like
 
-These pull against each other, which is the interesting part:
+These pull against each other, which is the interesting part.
+
+In the flow:
 
 - **Ask for enough to be sure who someone is.** But nothing you cannot justify.
 - **Get people through without wasting their time.** But do not rush someone past
@@ -56,6 +59,16 @@ These pull against each other, which is the interesting part:
 - **Be honest about waiting, and about a no.** But do not alarm people.
 - **Make every step clear about what happens next.** But do not promise what we
   cannot know yet.
+
+In the build:
+
+- **Build a system, not a set of screens.** But only as much system as your slice
+  needs.
+- **Keep the design file and the code telling the same story.** But do not polish
+  one while the other stands still.
+- **Work in small steps that each run.** But do not let small steps keep you from
+  the hard states.
+- **Let your agent do the typing.** But check what it gives you.
 
 There is no single right answer here. There are answers you can defend and answers
 you cannot, and the difference is usually whether you can say what you traded away.

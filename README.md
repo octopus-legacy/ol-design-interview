@@ -61,8 +61,8 @@ you this repo. That is our bug, not yours, and we would rather fix it than spend
 your interview on it. We have not tried the commands on Windows, so if that is
 your machine, tell us the same way.
 
-**2. Read [`BRIEF.md`](BRIEF.md) (about 5 minutes).** The problem, and the one
-question the whole exercise turns on.
+**2. Read [`BRIEF.md`](BRIEF.md) (about 5 minutes).** The problem, the question
+the exercise starts from, and what good looks like in each stage.
 
 **3. Skim [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css)
 (about 5 minutes).** The colours, type, space and shape you will build on. Each
@@ -102,7 +102,7 @@ goes on a room screen, and there is guest wifi.
 |---|---|---|
 | **Stage 1** | 55 min | Working out the flow. Whiteboard, paper or a design tool, no code. We keep the time. About the last ten minutes are for choosing the slice and drawing it |
 | Break | 10 min | |
-| **Stage 2** | 55 min | Briefing us, about 35 minutes of building, then a 12 minute walkthrough. Your machine, different people |
+| **Stage 2** | 55 min | Briefing us, about 35 minutes of building, then a 15 minute walkthrough. Your machine, different people |
 
 The people in Stage 2 will not have seen Stage 1, so it opens with you briefing
 them. [`docs/STAGE-1-WHITEBOARD.md`](docs/STAGE-1-WHITEBOARD.md) and
