@@ -1,0 +1,23 @@
+docs/STAGE-2-BUILD.md
+  s_0ec9b2e556e734::t_7d77803cd4dc01 22,25,34,184,187-188
+README.md
+  s_0ec9b2e556e734::t_7d77803cd4dc01 105
+BRIEF.md
+  s_0ec9b2e556e734::t_b2ebbd2dabf4bc 31,37-38,52-54,63-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b3e1fd4c43a3d0b95ec946bc738512cad67fd46a",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9b2e556e734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d17abf61-3495-49f0-9915-8fce1b99f956",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tom Coathup <tom.coathup@octopuslegacy.com>"
+    }
+  }
+}
