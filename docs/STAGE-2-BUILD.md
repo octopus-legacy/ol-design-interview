@@ -19,10 +19,10 @@ how you get useful work out of a coding agent.
 
 Roughly how the 55 minutes go:
 
-- **About the first 4 minutes.** Brief us.
+- **About the first 5 minutes.** Brief us.
 - **The next 35 or so.** Your iterations. Not all of that time is yours, because
   we ask a question at the end of each one, so leave slack.
-- **About the last 12.** The walkthrough.
+- **About the last 15.** The walkthrough.
 
 You should already have `make setup` and `make generate` done from the pre-read.
 If anything is broken on the day, say so straight away. That is our problem, not
@@ -31,7 +31,7 @@ yours.
 ## Brief us first
 
 Stage 2 is with different people. We will not have seen your Stage 1 session. So
-about the first four minutes are yours. Tell us:
+about the first five minutes are yours. Tell us:
 
 - the flow you decided on in Stage 1
 - the slice you chose
@@ -181,9 +181,9 @@ Mostly how you work, not what you type.
 We will not react much to your answers. That is so every candidate gets the same
 hour. It says nothing about how you are doing.
 
-## The last twelve minutes
+## The last fifteen minutes
 
 We stop building, and you stop your agent. First walk your slice as the customer
-would see it, about three minutes. Then show the system in your design tool and
-in code, and how the two line up, about three minutes. Then we ask a few short
+would see it, about five minutes. Then show the system in your design tool and
+in code, and how the two line up, about five minutes. Then we ask a few short
 questions. A quick edit to show us something is fine.

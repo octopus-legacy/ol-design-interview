@@ -102,7 +102,7 @@ goes on a room screen, and there is guest wifi.
 |---|---|---|
 | **Stage 1** | 55 min | Working out the flow. Whiteboard, paper or a design tool, no code. We keep the time. About the last ten minutes are for choosing the slice and drawing it |
 | Break | 10 min | |
-| **Stage 2** | 55 min | Briefing us, about 35 minutes of building, then a 12 minute walkthrough. Your machine, different people |
+| **Stage 2** | 55 min | Briefing us, about 35 minutes of building, then a 15 minute walkthrough. Your machine, different people |
 
 The people in Stage 2 will not have seen Stage 1, so it opens with you briefing
 them. [`docs/STAGE-1-WHITEBOARD.md`](docs/STAGE-1-WHITEBOARD.md) and
